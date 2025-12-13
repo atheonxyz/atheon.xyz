@@ -1,0 +1,28 @@
+<svg
+  width="200"
+  height="200"
+  viewBox="0 0 200 200"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <!-- Outer Triangle -->
+  <path
+    d="M100 20 L180 180 H155 L100 70 L45 180 H20 L100 20Z"
+    fill="#7eb8d4"
+    opacity="0.9"
+  />
+
+  <!-- Middle Triangle -->
+  <path
+    d="M100 75 L145 165 H125 L100 115 L75 165 H55 L100 75Z"
+    fill="#7eb8d4"
+    opacity="0.7"
+  />
+
+  <!-- Inner Triangle -->
+  <path
+    d="M100 125 L115 155 H85 L100 125Z"
+    fill="#7eb8d4"
+    opacity="0.5"
+  />
+</svg>

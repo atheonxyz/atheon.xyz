@@ -1,10 +1,12 @@
 # Atheon
 
-Atheon builds linked clinical datasets for medical AI training and evaluation.
-The site includes a browsable MRI study, a six-category dataset guide and a
-synthetic case that reveals one clinical record at a time.
+Atheon builds training and evaluation infrastructure for medical AI. Test
+what a model can conclude at each point in a patient history, then compare
+how different runs respond when new evidence arrives.
 
 - [Try the evaluation](https://atheon.xyz/#clinical-case)
+- [Compare two illustrative runs](https://atheon.xyz/#comparison)
+- [Reproduce the scores and export model inputs](evaluation/README.md)
 - [Read the worked example](https://atheon.xyz/research/clinical-timeline)
 - [Pilot guide](public/briefs/pilot.pdf) · [Hospital guide](public/briefs/hospitals.pdf)
 

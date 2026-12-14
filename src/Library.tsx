@@ -243,8 +243,8 @@ export function Library({
           <div>
             <h2 id="catalog-title">Example datasets</h2>
             <p>
-              We confirm record availability and permitted uses with each
-              institution before a pilot.
+              Request records for training or a separate evaluation cohort.
+              Each institution confirms availability and permitted uses.
             </p>
           </div>
           <div className={s.guides}>

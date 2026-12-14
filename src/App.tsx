@@ -4,10 +4,18 @@ import { cohorts } from "./cohorts";
 import { email, Inquiry, type Inquire, type Topic } from "./Inquiry";
 import { Study } from "./Study";
 import { Library } from "./Library";
-import { CaseStudy } from "./CaseStudy";
+import { CaseStudy, Comparison } from "./CaseStudy";
 import s from "./App.module.css";
 
 const questions = [
+  [
+    "How do you compare two model versions?",
+    "Both versions see the same records in the order they became available. We score each answer against the evidence at that point and show where the new version improved, repeated a mistake or introduced a new one.",
+  ],
+  [
+    "What does an evaluation pilot include?",
+    "We start with one task and agree on the cases, decision points and scoring rules. The pilot report compares the runs, identifies failures and links each score to the record that supports it.",
+  ],
   [
     "What’s included in a patient history?",
     "You choose the time window and the records you need. A history can span the first consultation, tests, diagnosis, treatment and follow-up. Before a pilot, we check which records the hospital can link and flag any gaps.",
@@ -17,8 +25,8 @@ const questions = [
     "We welcome requests across medical specialties. Tell us what your model needs to learn, which patients to include and what follow-up you need. We’ll confirm availability with each institution.",
   ],
   [
-    "How does a pilot work?",
-    "Start with a target case count, file formats and inclusion criteria. We’ll check feasibility, agree on a budget and define what makes a case acceptable. Review a small batch before expanding the project.",
+    "Can we license a dataset on its own?",
+    "Yes. Send the case criteria, file formats, approximate volume and intended use. We’ll check feasibility and permissions with the institution before agreeing on a pilot.",
   ],
   [
     "Can we evaluate a model on an independent cohort?",
@@ -143,6 +151,7 @@ function Header({
           id="nav"
           className={panel === "nav" ? s.open : ""}
         >
+          <a href="#labs">Evaluations</a>
           {mobile ? (
             <a href="#datasets">Datasets</a>
           ) : (
@@ -167,7 +176,6 @@ function Header({
               </div>
             </div>
           )}
-          <a href="#labs">For AI labs</a>
           <a href="#hospitals">For hospitals</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -179,25 +187,25 @@ function Header({
 
 function Hero({ inquire }: { inquire: Inquire }) {
   return (
-    <section id="hero" className={s.hero} aria-label="Medical AI data">
+    <section id="hero" className={s.hero} aria-label="Medical AI evaluations">
       <div className={s.wrap + " " + s.heroInner}>
         <div className={s.intro}>
-          <h1>Real patient histories for medical AI.</h1>
+          <h1>Test medical AI as cases unfold.</h1>
           <p>
-            We build clinical datasets that link scans, notes and outcomes
-            across hospital visits. Train medical AI and test what a model could
-            know at each step.
+            We turn clinical records, imaging and follow-up outcomes into
+            interactive cases. See where your model jumps to conclusions,
+            misses new evidence or changes its answer for the right reasons.
           </p>
           <div className={s.actions}>
-            <button
-              className={s.button}
-              onClick={() => inquire("Request a dataset")}
-            >
-              Request a dataset <Arrow angle={-45} />
-            </button>
-            <a href="#clinical-case" className={s.secondary}>
-              Try a clinical case <Arrow angle={90} size={17} />
+            <a href="#clinical-case" className={s.button}>
+              Explore an evaluation <Arrow angle={90} />
             </a>
+            <button
+              className={s.secondary}
+              onClick={() => inquire("Clinical evaluation")}
+            >
+              Talk to us <Arrow angle={-45} size={17} />
+            </button>
           </div>
         </div>
         <Study />
@@ -294,16 +302,17 @@ export default function App() {
       <Header select={select} inquire={inquire} />
       <main id="main">
         <Hero inquire={inquire} />
-        <Library selected={selected} select={select} inquire={inquire} />
         <CaseStudy inquire={inquire} />
+        <Comparison inquire={inquire} />
+        <Library selected={selected} select={select} inquire={inquire} />
         <Hospitals inquire={inquire} />
       </main>
       <footer>
         <div className={s.wrap}>
           <div className={s.footerLinks}>
             <Brand />
+            <a href="#labs">Evaluations</a>
             <a href="#datasets">Datasets</a>
-            <a href="#labs">For AI labs</a>
             <a href="#hospitals">For hospitals</a>
             <a href="#faq">FAQ</a>
             <a href={"mailto:" + email}>

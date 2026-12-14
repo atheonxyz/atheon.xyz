@@ -4,12 +4,12 @@ import s from "./App.module.css";
 
 export const email = "hello@atheon.xyz";
 const prompts = {
+  "Clinical evaluation":
+    "Which model versions or tasks should we compare? What failure would you like to catch before release?",
   "Request a dataset":
     "Which patients, records and follow-up period should we include? How many cases do you need?",
   "Hospital partnership":
     "What kind of institution do you represent? Which records would you like to discuss?",
-  "Clinical evaluation":
-    "What should your model be able to do at each visit? How would you score its answers?",
   "RL environment":
     "What can the agent see and do at each step? Which actions should earn a reward?",
   "General inquiry": "What would you like to discuss?",

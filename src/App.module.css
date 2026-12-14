@@ -598,8 +598,82 @@ footer a:hover {
   color: var(--text);
 }
 /* Interactive case */
-.labs > div {
-  border-top: 1px solid var(--line);
+.labs + .labs > div {
+  border-block: 1px solid var(--line);
+}
+.report {
+  font-variant-numeric: tabular-nums;
+}
+.report table {
+  border-collapse: collapse;
+  width: 100%;
+  border-top: 1px solid var(--ink);
+}
+.report th,
+.report td {
+  font-size: var(--small);
+  text-align: right;
+  padding: 14px 8px;
+  font-weight: 400;
+  border-bottom: 1px solid var(--line);
+}
+.report th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.report :is(thead, tfoot) :is(th, td) {
+  font-weight: 500;
+}
+.report tbody th {
+  padding-block: 0;
+}
+.report tr {
+  position: relative;
+}
+.report tr[data-current="true"] {
+  background: #eae8df;
+}
+.report tbody button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px;
+  min-height: 48px;
+  font-weight: 500;
+}
+.report button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.report button svg {
+  opacity: 0;
+}
+.report button:is([aria-pressed="true"], :focus-visible, :hover) svg {
+  opacity: 1;
+}
+.report [data-miss="true"] {
+  color: #a33813;
+  font-weight: 600;
+}
+.checkpoint {
+  margin-top: 24px;
+}
+.checkpoint .eyebrow {
+  margin: 0 0 14px;
+}
+.checkpoint p {
+  font-size: var(--small);
+  margin-block: 6px 0;
+}
+.checkpoint b {
+  color: var(--ink);
+  font-weight: 500;
+  margin-right: 6px;
+}
+.checkpoint p:last-child {
+  margin-top: 12px;
+  color: var(--ink);
 }
 .products {
   margin-top: 30px;

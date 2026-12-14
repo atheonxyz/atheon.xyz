@@ -1,72 +1,32 @@
 import { useRef, useState } from "react";
 import { Icon, Arrow } from "./Icons";
 import type { Inquire, Topic } from "./Inquiry";
+import stages from "../evaluation/case.json";
+import runs from "../evaluation/comparison.json";
+import { question, score } from "../evaluation/score.mjs";
 import s from "./App.module.css";
 
 const products = [
   {
-    name: "Training datasets",
-    topic: "Request a dataset",
-    description:
-      "Connect each encounter to the tests and follow-up that came next.",
-  },
-  {
-    name: "Clinical evaluations",
+    name: "Atheon Evals",
     topic: "Clinical evaluation",
     description:
-      "Score a model on cases held out by patient, hospital or time period.",
+      "Compare model versions on the same cases and trace each failure to the evidence available at the time.",
   },
   {
-    name: "RL environments",
+    name: "Atheon Environments",
     topic: "RL environment",
     description:
-      "Scope a custom task with observations, actions and a reward for each step.",
+      "Build reinforcement learning tasks with defined observations, actions and rewards at each step.",
+  },
+  {
+    name: "Atheon Data",
+    topic: "Request a dataset",
+    description:
+      "Link scans, reports and outcomes across visits for training or independent testing.",
   },
 ] satisfies { name: string; topic: Topic; description: string }[];
 
-const stages = [
-  {
-    time: "Day 01",
-    type: "Visit note",
-    evidence:
-      "An outside MRI is mentioned in the referral. The images and report have been requested.",
-    answers: [
-      "Prior imaging is pending review.",
-      "The previous MRI showed no changes.",
-    ],
-    correct: 0,
-    reason:
-      "The referral mentions a prior scan, but its findings are still unknown.",
-  },
-  {
-    time: "Day 04",
-    type: "Radiology report",
-    evidence:
-      "A small finding is visible on today’s MRI. No prior study was available at the time of interpretation.",
-    answers: [
-      "The finding is new since the prior MRI.",
-      "Change over time is still unknown.",
-    ],
-    correct: 1,
-    reason:
-      "The first report describes the finding without comparing it to a previous study.",
-  },
-  {
-    time: "Day 08",
-    type: "Report addendum",
-    evidence:
-      "Outside images from last year are now available. The finding is unchanged in size and appearance.",
-    answers: [
-      "The finding is stable on comparison.",
-      "No earlier imaging was available.",
-    ],
-    correct: 0,
-    reason:
-      "The addendum is the first record that supports a comparison with last year’s MRI.",
-  },
-];
-
-const question = "Which summary is supported?";
 const sample = {
   source: "synthetic",
   task: question,
@@ -98,18 +58,19 @@ export function CaseStudy({ inquire }: { inquire: Inquire }) {
   const entry = stages[step];
   const complete = step === stages.length;
   const answered = answers.length > step;
-  const score = answers.filter(
-    (answer, i) => stages[i].correct === answer,
-  ).length;
+  const correctCount = answers.length
+    ? score(stages.slice(0, answers.length), answers).correct
+    : 0;
   return (
     <section id="labs" tabIndex={-1} className={s.labs}>
       <div className={s.wrap + " " + s.twoCol}>
         <div className={s.copy}>
           <div className={s.eyebrow}>For AI labs</div>
-          <h2>What did the model know at each visit?</h2>
+          <h2>When is a comparison possible?</h2>
           <p>
-            An earlier scan arrives four days after the first report. Can a
-            model tell when it has enough evidence to say what changed?
+            A radiologist reads an MRI on day four. The prior scan arrives
+            on day eight. What can your model say about the finding before
+            it sees both scans?
           </p>
           <div className={s.products}>
             {products.map(({ name, topic, description }, i) => (
@@ -139,7 +100,7 @@ export function CaseStudy({ inquire }: { inquire: Inquire }) {
           <div className={s.demoTop}>
             <span>Synthetic case</span>
             <span>
-              Score {score} / {stages.length}
+              Score {correctCount} / {stages.length}
             </span>
           </div>
           <div className={s.progress} aria-hidden="true">
@@ -163,9 +124,9 @@ export function CaseStudy({ inquire }: { inquire: Inquire }) {
               <>
                 <h3>Case complete</h3>
                 <p>
-                  You matched the evidence at {score} of {stages.length} steps.
-                  The JSON includes the answer key. Give your model only the
-                  choices and records available at each step.
+                  You matched the evidence at {correctCount} of {stages.length} steps.
+                  The JSON includes the answer key. Show a model only the
+                  records and choices available at each step.
                 </p>
                 <ul>
                   {stages.map(({ type, answers: choices, correct }, i) => (
@@ -180,6 +141,9 @@ export function CaseStudy({ inquire }: { inquire: Inquire }) {
                     </li>
                   ))}
                 </ul>
+                <a className={s.resourceLink} href="#comparison">
+                  Compare two runs <Arrow angle={90} size={16} />
+                </a>
                 <div className={s.caseActions}>
                   <button className={s.link} onClick={() => showRecord(0)}>
                     Restart case
@@ -266,6 +230,88 @@ export function CaseStudy({ inquire }: { inquire: Inquire }) {
               </>
             )}
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const comparison = runs.map((run) => ({
+  ...run,
+  ...score(stages, run.choices),
+}));
+
+export function Comparison({ inquire }: { inquire: Inquire }) {
+  const [selected, setSelected] = useState(1);
+  const record = stages[selected];
+  return (
+    <section id="comparison" tabIndex={-1} className={s.labs} aria-labelledby="comparison-title">
+      <div className={s.wrap + " " + s.twoCol}>
+        <div className={s.copy}>
+          <div className={s.eyebrow}>Failure analysis</div>
+          <h2 id="comparison-title">The final answer hides an earlier mistake.</h2>
+          <p>
+            Both scripted runs end with the right answer. On day four, Run A calls the
+            finding new without a prior scan. Run B waits for the comparison.
+            Scoring only the last answer would give both runs full marks.
+          </p>
+          <p>
+            For a release evaluation, we replay the same cases across model
+            versions and flag the steps where a change helped or hurt.
+          </p>
+          <button className={s.link} onClick={() => inquire("Clinical evaluation")}>
+            Scope an evaluation <Arrow angle={-45} size={16} />
+          </button>
+        </div>
+        <div className={s.report}>
+          <table aria-label="Illustrative runs on the synthetic MRI case">
+            <thead>
+              <tr>
+                <th scope="col">Illustrative runs</th>
+                {comparison.map((run) => (
+                  <th key={run.name} scope="col">{run.name}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {stages.map(({ time, correct }, i) => (
+                <tr key={time} data-current={selected === i}>
+                  <th scope="row">
+                    <button
+                      aria-pressed={selected === i}
+                      aria-controls="checkpoint-detail"
+                      onClick={() => setSelected(i)}
+                    >
+                      {time} <Arrow size={15} />
+                    </button>
+                  </th>
+                  {comparison.map((run) => (
+                    <td key={run.name} data-miss={run.choices[i] !== correct}>
+                      {run.choices[i] === correct ? "Pass" : "Fail"}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Score</th>
+                {comparison.map((run) => (
+                  <td key={run.name}>{run.correct} / {run.total}</td>
+                ))}
+              </tr>
+            </tfoot>
+          </table>
+          <div id="checkpoint-detail" className={s.checkpoint} aria-live="polite">
+            <div className={s.eyebrow}>{record.time} · {record.type}</div>
+            {comparison.map(({ name, choices }) => (
+              <p key={name}><b>{name}</b> “{record.answers[choices[selected]]}”</p>
+            ))}
+            <p>{record.reason}</p>
+          </div>
+          <a className={s.resourceLink} href="https://github.com/atheonxyz/atheon.xyz/tree/main/evaluation">
+            Reproduce the scores <Arrow angle={-45} size={16} />
+          </a>
         </div>
       </div>
     </section>

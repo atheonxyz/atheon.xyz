@@ -30,17 +30,36 @@ test("www redirects to the canonical hostname and retains the path and query", (
 
 test("the production HTML includes all destinations before React runs", () => {
   const page = read("index.html");
-  for (const id of ["datasets", "labs", "clinical-case", "hospitals", "faq"]) {
-    assert.ok(page.includes('id="' + id + '"'), id);
+  let previous = -1;
+  for (const id of ["labs", "clinical-case", "comparison", "datasets", "hospitals", "faq"]) {
+    const position = page.indexOf('id="' + id + '"');
+    assert.ok(position > previous, id);
+    previous = position;
   }
-  assert.match(page, /<h1>Real patient histories/);
+  assert.match(page, /<h1>Test medical AI as cases unfold\.<\/h1>/);
+  assert.match(page, /href="#clinical-case"[^>]*>Explore an evaluation/);
+  assert.match(page, /<button[^>]*>Talk to us/);
+  assert.doesNotMatch(page, /Real patient histories for medical AI/);
+  for (const capability of ["Atheon Evals", "Atheon Data", "Atheon Environments"]) {
+    assert.ok(page.includes(capability), capability);
+  }
   const org = JSON.parse(
     page.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1],
   );
   assert.equal(org.url, base + "/");
   assert.equal(org["@type"], "Organization");
+  assert.match(org.description, /evaluation/i);
   assert.ok(org.sameAs.includes("https://github.com/atheonxyz"));
   assert.ok(existsSync("dist/images/share.jpg"));
+});
+
+test("the example comparison distinguishes sample runs from measured model performance", () => {
+  const page = read("index.html");
+  assert.match(page, /Illustrative runs/);
+  assert.match(page, /Run A/);
+  assert.match(page, /Run B/);
+  assert.match(page, /Day 04/);
+  assert.ok(page.includes("github.com/atheonxyz/atheon.xyz/tree/main/evaluation"));
 });
 
 test("clinical previews ship as WebP images without EXIF or XMP metadata", () => {

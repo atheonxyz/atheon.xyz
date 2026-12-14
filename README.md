@@ -7,6 +7,7 @@ how different runs respond when new evidence arrives.
 - [Try the evaluation](https://atheon.xyz/#clinical-case)
 - [Compare two illustrative runs](https://atheon.xyz/#comparison)
 - [Reproduce the scores and export model inputs](evaluation/README.md)
+- [Compare your own runs with the standalone evaluator](https://github.com/atheonxyz/clinical-evals)
 - [Read the worked example](https://atheon.xyz/research/clinical-timeline)
 - [Pilot guide](public/briefs/pilot.pdf) · [Hospital guide](public/briefs/hospitals.pdf)
 
@@ -44,7 +45,9 @@ the repository root with an authenticated Wrangler profile.
 2. Run `pnpm pages:deploy` to publish the same source to the production branch.
    A push to GitHub alone does not deploy this project to Pages.
 3. Verify `https://atheon.xyz/`, the sitemap and a fresh link to
-   `/#clinical-case`. The www host should redirect to the same path and query.
+   `/#clinical-case`. For profiles that strip fragments, use
+   [the demo link](https://atheon.xyz/?demo=clinical-case). Both open Day 01.
+   The www host should redirect to the same path and query.
 
 Both hostnames must be connected to this Pages project. The hostname redirect
 lives in `functions/_middleware.js`. Keep the separate paper and other product

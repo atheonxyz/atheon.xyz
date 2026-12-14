@@ -309,7 +309,7 @@ export function Comparison({ inquire }: { inquire: Inquire }) {
             ))}
             <p>{record.reason}</p>
           </div>
-          <a className={s.resourceLink} href="https://github.com/atheonxyz/atheon.xyz/tree/main/evaluation">
+          <a className={s.resourceLink} href="https://github.com/atheonxyz/clinical-evals">
             Reproduce the scores <Arrow angle={-45} size={16} />
           </a>
         </div>

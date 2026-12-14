@@ -48,6 +48,9 @@ test("the production HTML includes all destinations before React runs", () => {
   );
   assert.equal(org.url, base + "/");
   assert.equal(org["@type"], "Organization");
+  assert.equal(org.legalName, "Atheon Labs, Inc.");
+  assert.equal(org.address.addressLocality, "San Francisco");
+  assert.equal(org.address.addressRegion, "CA");
   assert.match(org.description, /evaluation/i);
   assert.ok(org.sameAs.includes("https://github.com/atheonxyz"));
   assert.ok(existsSync("dist/images/share.jpg"));
@@ -59,7 +62,11 @@ test("the example comparison distinguishes sample runs from measured model perfo
   assert.match(page, /Run A/);
   assert.match(page, /Run B/);
   assert.match(page, /Day 04/);
-  assert.ok(page.includes("github.com/atheonxyz/atheon.xyz/tree/main/evaluation"));
+  assert.ok(page.includes('href="https://github.com/atheonxyz/clinical-evals"'));
+});
+
+test("visitors from older job listings see the inquiry-only policy", () => {
+  assert.match(read("hiring.html"), /accepting general inquiries only/i);
 });
 
 test("clinical previews ship as WebP images without EXIF or XMP metadata", () => {

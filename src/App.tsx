@@ -254,10 +254,9 @@ export default function App() {
   useEffect(() => {
     // Let the browser place a fresh fragment instantly while the fonts load.
     // Animating that first scroll can land on the fallback font's layout.
-    const { hash, search } = window.location;
-    // Some profile cards drop fragments when saving a link.
-    const demo = new URLSearchParams(search).get("demo") === "clinical-case";
-    const id = hash ? hash.slice(1) : demo ? "clinical-case" : "";
+    const { hash, pathname, search } = window.location;
+    const demo = pathname === "/case" || new URLSearchParams(search).get("demo") === "clinical-case";
+    const id = hash.slice(1) || (demo ? "clinical-case" : "");
     const target = id && id !== "top" ? document.getElementById(id) : null;
     let cancelled = false;
     document.fonts.ready.then(() => {

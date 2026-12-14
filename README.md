@@ -45,8 +45,8 @@ the repository root with an authenticated Wrangler profile.
 2. Run `pnpm pages:deploy` to publish the same source to the production branch.
    A push to GitHub alone does not deploy this project to Pages.
 3. Verify `https://atheon.xyz/`, the sitemap and a fresh link to
-   `/#clinical-case`. For profiles that strip fragments, use
-   [the demo link](https://atheon.xyz/?demo=clinical-case). Both open Day 01.
+   `/#clinical-case`. For profile cards that strip fragments and queries, use
+   [the standalone link](https://atheon.xyz/case). Both open Day 01.
    The www host should redirect to the same path and query.
 
 Both hostnames must be connected to this Pages project. The hostname redirect

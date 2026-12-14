@@ -65,8 +65,15 @@ test("the example comparison distinguishes sample runs from measured model perfo
   assert.ok(page.includes('href="https://github.com/atheonxyz/clinical-evals"'));
 });
 
-test("visitors from older job listings see the inquiry-only policy", () => {
-  assert.match(read("hiring.html"), /accepting general inquiries only/i);
+test("profile cards retain the case URL even when a service discards query strings and hashes", () => {
+  const page = read("case.html");
+  assert.ok(page.includes(`rel="canonical" href="${base}/case"`));
+  assert.ok(page.includes(`property="og:url" content="${base}/case"`));
+  assert.match(page, /<meta name="robots" content="noindex/);
+  assert.match(page, /<title>[^<]*MRI/);
+  assert.match(page, /id="clinical-case"/);
+  assert.match(page, /id="comparison"/);
+  assert.doesNotMatch(read("index.html"), /name="robots" content="noindex/);
 });
 
 test("clinical previews ship as WebP images without EXIF or XMP metadata", () => {
@@ -105,6 +112,7 @@ test("all pages use Atheon's local fonts and omit the retired About section", ()
 
 test("careers accepts inquiries without advertising old roles", () => {
   const page = read("hiring.html");
+  assert.match(page, /accepting general inquiries only/i);
   assert.match(page, /mailto:hello@atheon\.xyz\?subject=Careers%20at%20Atheon/);
   assert.doesNotMatch(page, /JobPosting|Apply now|Growth Lead|Senior Rust Engineer|Senior Cryptographer/i);
 });

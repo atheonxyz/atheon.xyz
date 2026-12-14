@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/prerender.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "pages:dev": "pnpm build && wrangler pages dev dist",
+    "pages:preview": "pnpm build && pnpm test && wrangler pages deploy dist --branch=preview",
+    "pages:deploy": "pnpm build && pnpm test && wrangler pages deploy dist --branch=main",
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"

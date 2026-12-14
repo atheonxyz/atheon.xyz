@@ -1,0 +1,112 @@
+import { strict as assert } from "node:assert";
+import { existsSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import { onRequest } from "../functions/_middleware.js";
+
+const read = (file) => readFileSync("dist/" + file, "utf8");
+const base = "https://atheon.xyz";
+const paths = Array.from(
+  read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g),
+  ([, url]) => new URL(url),
+);
+const pageName = (path) =>
+  path.endsWith("/") ? path + "index.html" : path + ".html";
+
+test("www redirects to the canonical hostname and retains the path and query", () => {
+  const request = new Request("https://www.atheon.xyz/blogs/intro?ref=test");
+  const response = onRequest({ request });
+  assert.equal(response.status, 301);
+  assert.equal(
+    response.headers.get("location"),
+    base + "/blogs/intro?ref=test",
+  );
+  for (const url of [base, "https://atheon-xyz.pages.dev/"]) {
+    assert.equal(
+      onRequest({ request: new Request(url), next: () => "pass" }),
+      "pass",
+    );
+  }
+});
+
+test("the production HTML includes all destinations before React runs", () => {
+  const page = read("index.html");
+  for (const id of ["datasets", "labs", "clinical-case", "hospitals", "faq"]) {
+    assert.ok(page.includes('id="' + id + '"'), id);
+  }
+  assert.match(page, /<h1>Real patient histories/);
+  const org = JSON.parse(
+    page.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1],
+  );
+  assert.equal(org.url, base + "/");
+  assert.equal(org["@type"], "Organization");
+  assert.ok(org.sameAs.includes("https://github.com/atheonxyz"));
+  assert.ok(existsSync("dist/images/share.jpg"));
+  assert.ok(existsSync("dist/images/axial-t1.webp"));
+});
+
+test("all pages use Atheon's local fonts and omit the retired About section", () => {
+  for (const url of paths) {
+    const page = read(pageName(url.pathname));
+    assert.doesNotMatch(page, /id="about"|#about\b|About Atheon/i, url.pathname);
+    assert.ok(page.includes('href="/fonts/atheon.css"'), url.pathname);
+  }
+  const fonts = read("fonts/atheon.css");
+  for (const family of ["Coconat", "DM Sans", "Host Grotesk"]) {
+    assert.ok(fonts.includes('font-family: "' + family + '"'), family);
+  }
+  for (const [, file] of fonts.matchAll(/url\("\/fonts\/([^"]+\.woff2)"\)/g)) {
+    assert.ok(existsSync("dist/fonts/" + file), file);
+  }
+});
+
+test("careers accepts inquiries without advertising old roles", () => {
+  const page = read("hiring.html");
+  assert.match(page, /mailto:hello@atheon\.xyz\?subject=Careers%20at%20Atheon/);
+  assert.doesNotMatch(page, /JobPosting|Apply now|Growth Lead|Senior Rust Engineer|Senior Cryptographer/i);
+});
+
+test("sitemap, articles, internal links and downloadable guides resolve in the build", () => {
+  assert.ok(read("robots.txt").includes("Sitemap: " + base + "/sitemap.xml"));
+  const routes = new Set(paths.map((url) => url.pathname));
+  for (const path of [
+    "/",
+    "/hiring",
+    "/privacy",
+    "/terms",
+    "/blogs/",
+    "/blogs/intro",
+    "/blogs/zook",
+    "/blogs/sha256",
+    "/research/clinical-timeline",
+  ]) {
+    assert.ok(routes.has(path), path);
+  }
+  for (const url of paths) {
+    assert.equal(url.origin, base);
+    const page = read(pageName(url.pathname));
+    assert.ok(
+      page.includes('rel="canonical" href="' + url.href + '"'),
+      url.pathname,
+    );
+    for (const [, href] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      const target = new URL(href, url);
+      if (target.origin !== base) continue;
+      const file = routes.has(target.pathname)
+        ? pageName(target.pathname)
+        : target.pathname;
+      assert.ok(existsSync("dist" + file), url.pathname + " → " + href);
+      if (target.hash && file.endsWith(".html")) {
+        assert.ok(
+          read(file).includes(
+            'id="' + decodeURIComponent(target.hash.slice(1)) + '"',
+          ),
+          href,
+        );
+      }
+    }
+  }
+  assert.match(read("404.html"), /noindex/);
+  for (const path of ["/rust", "/cryptographer", "/hiring/growth"]) {
+    assert.ok(read("_redirects").includes(path + " /hiring 30"));
+  }
+});

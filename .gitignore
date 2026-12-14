@@ -1,6 +1,8 @@
 # Dependencies
 node_modules
 .pnpm-store
+.wrangler/
+.dev.vars*
 
 # Build output
 dist

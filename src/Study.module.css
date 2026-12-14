@@ -1,0 +1,315 @@
+.study {
+  width: 100%;
+  justify-self: end;
+  max-width: 39rem;
+  min-width: 0;
+  font: 500 0.75rem/1.4 var(--grotesk);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  color: var(--text);
+  text-transform: uppercase;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stage {
+  position: relative;
+  aspect-ratio: 1.14;
+  background: var(--page);
+  isolation: isolate;
+}
+.frame {
+  position: absolute;
+  inset: 0 16% 0 0;
+}
+.frame:after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  --mark: linear-gradient(#847f75, #847f75);
+  background:
+    var(--mark) top left,
+    var(--mark) top right,
+    var(--mark) bottom left,
+    var(--mark) bottom right,
+    var(--mark) top left,
+    var(--mark) top right,
+    var(--mark) bottom left,
+    var(--mark) bottom right;
+  background-size:
+    13px 1px,
+    13px 1px,
+    13px 1px,
+    13px 1px,
+    1px 13px,
+    1px 13px,
+    1px 13px,
+    1px 13px;
+  background-repeat: no-repeat;
+}
+.scan {
+  position: absolute;
+  inset: 2% 0 6%;
+  mix-blend-mode: screen;
+}
+.slice {
+  display: block;
+  height: 100%;
+  aspect-ratio: 4/5;
+  margin: auto;
+  background-image: url(/images/axial-t1.webp);
+  background-size: 800% 800%;
+  background-repeat: no-repeat;
+  filter: sepia(0.14) contrast(1.08);
+}
+.annotations span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  width: 2em;
+  height: 2em;
+  color: #aaa99e;
+}
+.annotations span:nth-child(1) {
+  top: 0;
+  left: calc(50% - 1em);
+}
+.annotations span:nth-child(2) {
+  bottom: 0;
+  left: calc(50% - 1em);
+}
+.annotations span:nth-child(3) {
+  left: 1%;
+  top: calc(50% - 1em);
+}
+.annotations span:nth-child(4) {
+  right: 1%;
+  top: calc(50% - 1em);
+}
+
+.sequence {
+  position: absolute;
+  top: 0.9rem;
+  left: 1rem;
+  color: var(--text);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  padding: 4px 0;
+}
+
+.strip,
+.sheet {
+  position: absolute;
+  display: grid;
+  mix-blend-mode: screen;
+}
+.strip {
+  inset: 0 0 0 86.3%;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+.strip button,
+.sheet button {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+.strip button {
+  border-left: 1px solid #373736;
+}
+.strip .slice,
+.sheet .slice {
+  position: absolute;
+  inset: 0;
+  height: 96%;
+  max-width: 100%;
+  opacity: 0.6;
+}
+.strip button[aria-current],
+.strip button:hover {
+  border-color: var(--accent);
+}
+.strip button[aria-current] {
+  box-shadow: inset 1px 0 var(--accent);
+}
+.strip button:is([aria-current], :hover, :focus-visible) .slice,
+.sheet .slice {
+  opacity: 1;
+}
+.sheet {
+  inset: 0;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+}
+.sheet button {
+  border: 1px solid var(--line);
+  margin: 0 -1px -1px 0;
+}
+.sheet button:is(:hover, :focus-visible) {
+  z-index: 1;
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.number {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  font: 500 0.6875rem/1 var(--grotesk);
+  color: var(--text);
+}
+.sheet button[aria-current] .number {
+  color: var(--accent);
+}
+.study figcaption {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 15px;
+}
+.study figcaption button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  color: var(--ink);
+}
+.study figcaption button:first-child {
+  justify-items: start;
+}
+.study figcaption button:last-child {
+  justify-items: end;
+}
+.study figcaption button:hover {
+  color: var(--accent);
+}
+.slider {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 54px;
+}
+.slider input {
+  width: 100%;
+  height: 44px;
+  cursor: ew-resize;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  --ticks: repeating-linear-gradient(
+    90deg,
+    #615f59 0 1px,
+    transparent 1px calc(100% / 63)
+  );
+  --major: repeating-linear-gradient(
+    90deg,
+    #949188 0 1px,
+    transparent 1px calc(100% / 7)
+  );
+}
+.slider input::-webkit-slider-runnable-track {
+  background:
+    var(--major) left center/100% 15px no-repeat,
+    var(--ticks) left center/100% 7px no-repeat;
+  height: 24px;
+}
+.slider input::-moz-range-track {
+  background:
+    var(--major) left center/100% 15px no-repeat,
+    var(--ticks) left center/100% 7px no-repeat;
+  height: 24px;
+}
+.slider input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--accent);
+  height: 24px;
+  width: 3px;
+}
+.slider input::-moz-range-thumb {
+  border: 0;
+  border-radius: 0;
+  background: var(--accent);
+  height: 24px;
+  width: 3px;
+}
+.readout {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 0.75rem;
+}
+.readout span {
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .study {
+    animation: appear 0.85s var(--ease);
+  }
+  .strip .slice {
+    transition: opacity 0.34s var(--ease);
+  }
+  .strip button {
+    animation: appear 0.7s var(--ease) backwards;
+  }
+  .strip button:nth-child(2) {
+    animation-delay: 60ms;
+  }
+  .strip button:nth-child(3) {
+    animation-delay: 120ms;
+  }
+  .strip button:nth-child(4) {
+    animation-delay: 180ms;
+  }
+  .strip button:nth-child(5) {
+    animation-delay: 240ms;
+  }
+  .sheet button {
+    animation: appear 0.35s var(--ease);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0.05;
+    translate: 0 6px;
+  }
+}
+@media (max-width: 1100px) {
+  .sequence {
+    top: 9px;
+    left: 11px;
+    font-size: 0.6875rem;
+  }
+  .scan {
+    inset: 4% 0 7%;
+  }
+}
+@media (max-width: 809px) {
+  .study {
+    justify-self: center;
+    max-width: 28rem;
+  }
+  .study figcaption {
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .stage {
+    aspect-ratio: 1.22;
+  }
+}
+@media (max-width: 450px) {
+  .annotations {
+    font-size: 0.6875rem;
+  }
+
+  .strip {
+    gap: 3px;
+  }
+  .sheet .number {
+    display: none;
+  }
+  .annotations span:nth-child(3) {
+    left: 0;
+  }
+  .annotations span:nth-child(4) {
+    right: 0;
+  }
+}

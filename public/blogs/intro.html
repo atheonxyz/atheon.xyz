@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c0d0c" />
+    <title>Cryptography Is Ready. The World Isn’t. | Atheon</title>
+    <meta name="description" content="Atheon’s original research thesis on what separates practical cryptography from deployment." />
+    <link rel="canonical" href="https://atheon.xyz/blogs/intro" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Atheon" />
+    <meta property="og:url" content="https://atheon.xyz/blogs/intro" />
+    <meta property="og:title" content="Cryptography Is Ready. The World Isn’t." />
+    <meta property="og:description" content="Atheon’s original research thesis on what separates practical cryptography from deployment." />
+    <meta property="og:image" content="https://atheon.xyz/blogs/assets/intro-cover.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/fonts/atheon.css" />
+    <link rel="stylesheet" href="/blogs/archive.css" />
+  </head>
+  <body class="archive-entry">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap site-nav">
+        <a class="brand" href="/" aria-label="Atheon home"><img src="/favicon.svg" width="30" height="30" alt="" /> Atheon</a>
+        <nav aria-label="Main navigation">
+          <a href="/">Medical AI</a>
+          <a href="/blogs/">Research archive</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap detail-main" id="main">
+      <article class="article">
+        <div class="article-title">
+          <a class="back-link" href="/blogs/"><span aria-hidden="true">←</span> Research archive</a>
+          <p class="section-label">Introduction</p>
+          <h1>Cryptography Is Ready. The World Isn’t.</h1>
+          <div class="byline"><span>By Aditya Bisht</span><span>Archive snapshot <time datetime="2026-06-25">June 2026</time></span></div>
+        </div>
+        <figure class="cover"><img src="/blogs/assets/intro-cover.webp" alt="" width="1920" height="1080" decoding="async"></figure>
+        <div class="article-grid">
+          <aside class="article-aside">
+            <nav aria-label="Article sections">
+              <p class="section-label">On this page</p>
+              <ul>
+                <li><a href="#the-gap">The Gap</a></li>
+                <li><a href="#where-things-stand">Where Things Stand</a></li>
+                <li><a href="#what-we-re-building">What We&#39;re Building</a></li>
+                <li><a href="#what-s-next">What&#39;s Next</a></li>
+              </ul>
+            </nav>
+          </aside>
+          <div class="article-copy intro-body">
+            <p>There&#39;s a gap between what cryptography can do and what it actually does in the real world.</p>
+            <p>Zero-knowledge proofs can verify computations without revealing data. Multi-party computation lets parties collaborate without exposing their inputs. Threshold encryption can enforce policies that no single party controls. These aren&#39;t theoretical anymore, the math works, the research is mature, and <a href="https://world.org/blog/world/intro-zero-knowledge-proofs-semaphore-application-world-id">the primitives are battle-tested.</a></p>
+            <p>And yet, most systems still operate the old way: collect everything, store everything, hope nothing leaks. The infrastructure that could change this exists in papers and repositories. Getting it into production is another story.</p>
+            <h2 id="the-gap"><strong>The Gap</strong></h2>
+            <p>The challenge isn&#39;t cryptographic, it&#39;s everything else.</p>
+            <p>Performance constraints on real devices. Integration complexity with existing systems. The distance between a working proof-of-concept and something that survives contact with users, edge cases, and scale. Most teams building products don&#39;t have the bandwidth to navigate this, and most researchers aren&#39;t focused on the messy realities of deployment.</p>
+            <p>This gap is why promising cryptographic techniques take years to move from breakthrough to adoption, if they make it to the end at all.</p>
+            <figure><img src="/blogs/assets/cryptography-gap.png" alt="A diagram shows performance limits and integration complexity between advanced cryptography and real-world adoption." width="1920" height="1080" loading="lazy" decoding="async"></figure>
+            <h2 id="where-things-stand"><strong>Where Things Stand</strong></h2>
+            <p>We&#39;re now at an inflection point. ZK proving systems have gotten <a href="https://blog.ethereum.org/en/2025/07/10/realtime-proving">dramatically faster</a>. Hardware development and distribution is catching up and developer tooling is improving all touch points. The building blocks for privacy-preserving, verifiable systems are <a href="https://zkbench.dev/">more accessible than they&#39;ve ever been</a>.</p>
+            <p>But &quot;more accessible&quot; isn&#39;t the same as &quot;easy.&quot; The teams pushing these technologies forward are still mostly working on the frontier, optimizing provers, designing new constructions, exploring what&#39;s possible. The work of making this technology practical, reliable, and production-ready often falls through the cracks.</p>
+            <h2 id="what-we-re-building"><strong>What We&#39;re Building</strong></h2>
+            <p>Atheon is a cryptography R&amp;D lab focused on applied work, taking what&#39;s possible and making it real.</p>
+            <p>We work on problems where the cryptography matters: privacy infrastructure, compliance systems, proving pipelines. Our work is grounded in real constraints, actual performance budgets, actual user environments, actual deployment requirements. We&#39;ve shipped systems used in production and understand what it takes to go from research to something people rely on.</p>
+            <p>We&#39;re a small team, deliberately. Cryptography rewards depth over breadth, and we&#39;d rather do a few things exceptionally well than spread thin across many.</p>
+            <h2 id="what-s-next"><strong>What&#39;s Next</strong></h2>
+            <p>The systems that will define the next decade of the internet, from <a href="https://vitalik.eth.limo/general/2023/07/24/biometric.html">identity</a> to <a href="https://www.sec.gov/newsroom/speeches-statements/atkins-121525-remarks-crypto-task-force-roundtable-financial-surveillance-privacy">compliance</a> to privacy, will be built on cryptography. We intend to build them.</p>
+            <p>The cryptography is ready. The work now is making the world ready for it.</p>
+            <p>Atheon is a cryptography R&amp;D lab. If you&#39;re working on hard problems in this space, reach out at hello@atheon.xyz</p>
+            <p>Say Hi</p>
+          </div>
+        </div>
+      </article>
+      <div class="archive-end">
+        <a class="text-link" href="/blogs/"><span aria-hidden="true">←</span> All archived articles</a>
+        <a class="text-link" href="/#labs">What Atheon does today <span aria-hidden="true">↗</span></a>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>Atheon</span>
+        <a href="/">Medical AI</a>
+        <a href="mailto:hello@atheon.xyz">hello@atheon.xyz</a>
+      </div>
+    </footer>
+  </body>
+</html>

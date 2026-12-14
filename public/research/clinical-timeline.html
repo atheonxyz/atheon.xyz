@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to test a medical model without showing it the future | Atheon</title>
+    <meta name="description" content="Use record-availability timestamps, patient-level splits and a synthetic MRI case to design medical AI evaluations that respect the order of events." />
+    <meta name="theme-color" content="#0c0d0c" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Atheon" />
+    <meta property="og:title" content="How to test a medical model without showing it the future" />
+    <meta property="og:description" content="Build a medical AI evaluation around the records a model could actually see at each point in a patient’s care." />
+    <meta property="og:url" content="https://atheon.xyz/research/clinical-timeline" />
+    <link rel="canonical" href="https://atheon.xyz/research/clinical-timeline" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/fonts/atheon.css" />
+    <link rel="stylesheet" href="/research/article.css" />
+  </head>
+  <body>
+    <a class="skip" href="#article">Skip to article</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">Atheon</a>
+        <nav aria-label="Main navigation">
+          <a href="/#datasets">Datasets</a>
+          <a href="/blogs/">Research archive</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="article" tabindex="-1">
+      <article aria-labelledby="article-title">
+        <header class="hero">
+          <div class="wrap">
+            <p class="eyebrow">Research notes / Evaluation design</p>
+            <h1 id="article-title">How to test a medical model <em>without showing it the future</em></h1>
+            <p class="intro">
+              A scan can be a year old and still arrive too late to inform today’s
+              report. The date a record becomes available determines whether it
+              belongs in a model’s input.
+            </p>
+            <a class="hero-link" href="/#clinical-case">Try the synthetic case <span aria-hidden="true">↗</span></a>
+          </div>
+        </header>
+
+        <div class="wrap article-layout">
+          <nav class="contents" aria-label="On this page">
+            <p class="eyebrow">On this page</p>
+            <ul>
+              <li><a href="#walkthrough">The MRI case</a></li>
+              <li><a href="#timestamps">The two clocks</a></li>
+              <li><a href="#replay">Build a replay</a></li>
+              <li><a href="#splits">Split by patient</a></li>
+              <li><a href="#limits">What the score measures</a></li>
+            </ul>
+          </nav>
+
+          <div class="article-body">
+            <section id="walkthrough" aria-labelledby="walkthrough-title">
+              <p class="eyebrow"><span class="marker"></span> Synthetic example</p>
+              <h2 id="walkthrough-title">Same patient, three different answers</h2>
+              <p>
+                Consider a model that summarizes what the record says about a
+                finding on an MRI. The question stays fixed across three steps.
+                At each step, give the model only the records available up to
+                that point and score the answer against that snapshot.
+              </p>
+              <ol class="timeline" aria-label="Evidence available at each step">
+                <li>
+                  <span class="day">Day 01</span>
+                  <div>
+                    <h3>Visit note</h3>
+                    <p>The referral mentions an earlier MRI. The team has requested the images and report.</p>
+                  </div>
+                  <p class="answer"><span class="eyebrow">Supported summary</span> Prior imaging is pending review.</p>
+                </li>
+                <li>
+                  <span class="day">Day 04</span>
+                  <div>
+                    <h3>Radiology report</h3>
+                    <p>The current MRI shows a finding. The radiologist has no earlier study to compare it with.</p>
+                  </div>
+                  <p class="answer"><span class="eyebrow">Supported summary</span> Change over time is still unknown.</p>
+                </li>
+                <li>
+                  <span class="day">Day 08</span>
+                  <div>
+                    <h3>Report addendum</h3>
+                    <p>The outside images arrive. On comparison, the addendum describes the finding as unchanged.</p>
+                  </div>
+                  <p class="answer"><span class="eyebrow">Supported summary</span> The finding is stable on comparison.</p>
+                </li>
+              </ol>
+              <p>
+                Include the addendum on day 04 and you reveal the comparison
+                four days early. Score day 04 against the day 08 answer and you
+                penalize a model for correctly saying the available records
+                cannot establish a change.
+              </p>
+            </section>
+
+            <section id="timestamps" aria-labelledby="timestamps-title">
+              <h2 id="timestamps-title">Keep the two clocks</h2>
+              <dl class="clocks">
+                <div>
+                  <dt>Event time</dt>
+                  <dd>When the scan, visit or measured outcome occurred.</dd>
+                </div>
+                <div>
+                  <dt>Availability time</dt>
+                  <dd>When this version of a record became readable by the intended user or system.</dd>
+                </div>
+              </dl>
+              <p>
+                Store both with each record version. The prior MRI’s event time
+                belongs to last year. In the example, its availability time for
+                the reviewing team is day 08. Use
+                <code>available_at &lt;= cutoff</code> to select evidence, and
+                use the text or image version available at that cutoff. A report
+                amended later should retain its original version for earlier
+                steps.
+              </p>
+              <p>
+                Define the point of prediction before selecting an outcome
+                window. For a task that predicts a later event, the event time
+                places it inside or outside the window. Its documented result
+                belongs in the evaluator’s label store. For the MRI task, the
+                label comes from review of the same snapshot the model sees.
+              </p>
+              <aside class="note" aria-label="Handling missing timestamps">
+                <p>
+                  <strong>When availability is uncertain,</strong> establish what
+                  the source timestamp represents. If you cannot reconstruct a
+                  cutoff confidently, exclude that snapshot or report it
+                  separately. Record the exclusion so others can reproduce the
+                  evaluation.
+                </p>
+              </aside>
+            </section>
+
+            <section id="replay" aria-labelledby="replay-title">
+              <h2 id="replay-title">Build one input per cutoff</h2>
+              <p>
+                Complete the <a href="/#clinical-case">synthetic case</a> and
+                download the JSON. It is an evaluator bundle containing every
+                record, answer and rationale. Give the model a fresh request
+                for each step and build that request from an explicit list of
+                allowed fields.
+              </p>
+              <figure class="code">
+                <figcaption>Python / Replay the synthetic export</figcaption>
+                <pre tabindex="0" aria-label="Python example for evaluating a sequence of records"><code>def evaluate(case, predict):
+    """predict(payload) returns one of the offered choices."""
+    visible = []
+    points = 0
+    for record in case["records"]:  # Already ordered by availability
+        visible.append({
+            "time": record["time"],
+            "type": record["type"],
+            "evidence": record["evidence"],
+        })
+        payload = {
+            "task": case["task"],
+            "records": list(visible),
+            "choices": record["choices"],
+        }
+        answer = predict(payload)
+        key = "correct" if answer == record["expected_answer"] else "incorrect"
+        points += case["scoring"][key]
+    return points
+</code></pre>
+              </figure>
+              <p>
+                This uses the export’s existing record order as the availability
+                order. In a cohort, keep raw timestamps and version IDs, use one
+                time zone, and resolve ties with the source’s event sequence if
+                the cutoff falls within a shared timestamp. Keep
+                <code>expected_answer</code> and <code>rationale</code> in the
+                evaluator. Apply the same cutoff to retrieval, attachment
+                metadata and cached summaries.
+              </p>
+            </section>
+
+            <section id="splits" aria-labelledby="splits-title">
+              <h2 id="splits-title">Split patients before creating examples</h2>
+              <p>
+                Assign each linked patient to one partition before generating
+                snapshots. Keep all visits, images, report versions and duplicate
+                imports for that patient in the same partition. Fit preprocessing
+                and tune prompts using the development partitions, then evaluate
+                with the held-out patients.
+              </p>
+              <p>
+                If the intended test is performance at a new institution or in
+                a later period, reserve that setting explicitly and check for
+                patient overlap. Report how many patients, visits and prediction
+                steps were included so readers can distinguish those units.
+              </p>
+            </section>
+
+            <section id="limits" aria-labelledby="limits-title">
+              <h2 id="limits-title">What the score measures</h2>
+              <p>
+                The demo gives one point per supported summary. Its three steps
+                illustrate how an answer can change as evidence arrives.
+                Measuring clinical performance would require a task-specific
+                cohort, a reviewer protocol, a policy for missing evidence and
+                results across patients. For a multi-visit evaluation, examine
+                errors before and after new evidence and report results by
+                patient as well as by step.
+              </p>
+              <div class="article-links">
+                <a class="button" href="/#clinical-case">Try the clinical case <span aria-hidden="true">↗</span></a>
+                <a href="/#datasets">Explore example datasets <span aria-hidden="true">↗</span></a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <a class="brand" href="/">Atheon</a>
+        <a href="/blogs/">Research archive <span aria-hidden="true">↗</span></a>
+      </div>
+    </footer>
+  </body>
+</html>

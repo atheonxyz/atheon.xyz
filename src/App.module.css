@@ -1054,6 +1054,17 @@ dialog::backdrop {
   color: var(--text);
   font-size: 0.8rem;
 }
+.bookingLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-height: 44px;
+  margin-inline: auto;
+  font-size: var(--small);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .labValues b {
   font-weight: 450;
 }

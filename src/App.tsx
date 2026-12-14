@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Arrow, Icon } from "./Icons";
 import { cohorts } from "./cohorts";
-import { email, Inquiry, type Inquire, type Topic } from "./Inquiry";
+import { Inquiry, type Inquire } from "./Inquiry";
+import { email, inquiryMailto, type Topic } from "./inquiryRoutes";
 import { Study } from "./Study";
 import { Library } from "./Library";
 import { CaseStudy, Comparison } from "./CaseStudy";
@@ -316,7 +317,7 @@ export default function App() {
             <a href="#datasets">Datasets</a>
             <a href="#hospitals">For hospitals</a>
             <a href="#faq">FAQ</a>
-            <a href={"mailto:" + email}>
+            <a href={inquiryMailto("General inquiry")}>
               {email} <Arrow angle={-45} size={16} />
             </a>
           </div>

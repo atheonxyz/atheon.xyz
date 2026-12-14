@@ -1,20 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icons";
+import { inquiryMailto, inquiryRoutes, type Topic } from "./inquiryRoutes";
 import s from "./App.module.css";
 
-export const email = "hello@atheon.xyz";
-const prompts = {
-  "Clinical evaluation":
-    "Which model versions or tasks should we compare? What failure would you like to catch before release?",
-  "Request a dataset":
-    "Which patients, records and follow-up period should we include? How many cases do you need?",
-  "Hospital partnership":
-    "What kind of institution do you represent? Which records would you like to discuss?",
-  "RL environment":
-    "What can the agent see and do at each step? Which actions should earn a reward?",
-  "General inquiry": "What would you like to discuss?",
-};
-export type Topic = keyof typeof prompts;
 export type Inquire = (topic: Topic, example?: string) => void;
 
 export function Inquiry({
@@ -36,6 +24,7 @@ export function Inquiry({
       : {},
   );
   const brief = drafts[topic] ?? "";
+  const { recipient, prompt } = inquiryRoutes[topic];
 
   const [copy, setCopy] = useState("");
   useEffect(() => {
@@ -50,7 +39,7 @@ export function Inquiry({
   }, [copy]);
   async function copyAddress() {
     try {
-      await navigator.clipboard.writeText(email);
+      await navigator.clipboard.writeText(recipient);
       setCopy("Copied");
     } catch {
       setCopy("Select the address to copy");
@@ -80,10 +69,13 @@ export function Inquiry({
           Topic
           <select
             value={topic}
-            onChange={(e) => setTopic(e.target.value as Topic)}
+            onChange={(e) => {
+              setTopic(e.target.value as Topic);
+              setCopy("");
+            }}
           >
-            {Object.keys(prompts).map((t) => (
-              <option key={t}>{t}</option>
+            {Object.keys(inquiryRoutes).map((t) => (
+              <option key={t} value={t}>{t}</option>
             ))}
           </select>
         </label>
@@ -93,7 +85,7 @@ export function Inquiry({
             rows={4}
             value={brief}
             maxLength={650}
-            placeholder={prompts[topic]}
+            placeholder={prompt}
             aria-describedby="privacy"
             onChange={(e) => setDrafts({ ...drafts, [topic]: e.target.value })}
           />
@@ -105,26 +97,24 @@ export function Inquiry({
             Privacy notice
           </a>
         </p>
-        <a
-          className={s.button}
-          href={
-            "mailto:" +
-            email +
-            "?subject=" +
-            encodeURIComponent(topic) +
-            "&body=" +
-            encodeURIComponent(brief.trim())
-          }
-        >
+        <a className={s.button} href={inquiryMailto(topic, brief)}>
           Open email draft
         </a>
         <div className={s.address}>
-          {email}
+          {recipient}
           <button onClick={copyAddress} aria-label="Copy email address">
             <Icon name={copy === "Copied" ? "check" : "copy"} size={17} />
             <span aria-live="polite">{copy}</span>
           </button>
         </div>
+        <a
+          className={s.bookingLink}
+          href="https://calendar.app.google/ZzBsJW8UTpTfVTHC6"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Book a call
+        </a>
       </div>
     </dialog>
   );

@@ -122,8 +122,21 @@ test("all pages use Atheon's local fonts and omit the retired About section", ()
 test("careers accepts inquiries without advertising old roles", () => {
   const page = read("hiring.html");
   assert.match(page, /accepting general inquiries only/i);
-  assert.match(page, /mailto:hello@atheon\.xyz\?subject=Careers%20at%20Atheon/);
+  assert.match(page, /mailto:hello@atheon\.xyz\?subject=%5BAtheon%20web%5D%20Careers%20at%20Atheon/);
   assert.doesNotMatch(page, /JobPosting|Apply now|Growth Lead|Senior Rust Engineer|Senior Cryptographer/i);
+});
+
+test("website mail links identify the source and keep security separate", () => {
+  const privacy = read("privacy.html");
+  assert.match(privacy, /mailto:hello@atheon\.xyz\?subject=%5BAtheon%20web%5D%20Website%20privacy/);
+  assert.match(privacy, /mailto:security@atheon\.xyz\?subject=%5BAtheon%20web%5D%20Security%20report/);
+  const documents = [...paths.map((url) => pageName(url.pathname)), "case.html", "404.html"];
+  for (const file of documents) {
+    for (const [, target] of read(file).matchAll(/href="(mailto:[^"]+)"/g)) {
+      const mail = new URL(target.replaceAll("&amp;", "&"));
+      assert.match(mail.searchParams.get("subject") ?? "", /^\[Atheon web\] .+/, file);
+    }
+  }
 });
 
 test("sitemap, articles, internal links and downloadable guides resolve in the build", () => {

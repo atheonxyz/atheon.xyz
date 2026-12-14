@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Icon, Arrow } from "./Icons";
-import type { Inquire, Topic } from "./Inquiry";
+import type { Inquire } from "./Inquiry";
+import type { Topic } from "./inquiryRoutes";
 import stages from "../evaluation/case.json";
 import runs from "../evaluation/comparison.json";
 import { question, score } from "../evaluation/score.mjs";

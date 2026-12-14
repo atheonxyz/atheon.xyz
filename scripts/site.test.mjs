@@ -41,7 +41,19 @@ test("the production HTML includes all destinations before React runs", () => {
   assert.equal(org["@type"], "Organization");
   assert.ok(org.sameAs.includes("https://github.com/atheonxyz"));
   assert.ok(existsSync("dist/images/share.jpg"));
-  assert.ok(existsSync("dist/images/axial-t1.webp"));
+});
+
+test("clinical previews ship as WebP images without EXIF or XMP metadata", () => {
+  for (const name of ["axial-t1", "chest-frontal", "chest-lateral", "slide"]) {
+    const file = readFileSync(`dist/images/${name}.webp`);
+    assert.equal(file.toString("ascii", 8, 12), "WEBP", name);
+    for (let i = 12; i < file.length; ) {
+      const chunk = file.toString("ascii", i, i + 4);
+      assert.ok(chunk !== "EXIF" && chunk !== "XMP ", name);
+      const size = file.readUInt32LE(i + 4);
+      i += 8 + size + (size % 2);
+    }
+  }
 });
 
 test("Google and Bing can verify the static homepage", () => {

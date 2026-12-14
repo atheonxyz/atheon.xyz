@@ -2,6 +2,7 @@ export const cohorts = [
   {
     id: "image",
     label: "Medical imaging",
+    previewLabel: "PA + lateral",
     title: "Chest X-rays with reports",
     description:
       "Pair each exam with its signed radiology report. Request prior studies or follow-up notes to track changes between visits.",
@@ -86,6 +87,7 @@ export const cohorts = [
   {
     id: "scope",
     label: "Pathology",
+    previewLabel: "H&E stain",
     title: "Slides linked to findings",
     description:
       "Pair whole-slide images with the pathology report for the same specimen. Define the tissue, stain, scanner and review criteria for each case.",
@@ -93,8 +95,8 @@ export const cohorts = [
     detail: {
       primary: "slide",
       alternate: "report",
-      heading: "Specimen A · Histology",
-      body: "Two tissue fragments submitted in one block. Sections show a mixed inflammatory infiltrate in the sampled tissue.",
+      heading: "Specimen A · Gastric biopsy",
+      body: "Sections of gastric mucosa show moderate superficial chronic gastritis.",
     },
     fields: ["Specimen ID", "Tissue site", "Stain type", "Final report"],
     formats: "SVS, TIFF, PDF",
@@ -118,6 +120,7 @@ export const cohorts = [
 ] as const satisfies readonly {
   id: "image" | "file" | "signal" | "labs" | "scope" | "video";
   label: string;
+  previewLabel?: string;
   title: string;
   description: string;
   example: string;

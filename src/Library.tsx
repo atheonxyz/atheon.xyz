@@ -29,7 +29,9 @@ function Preview({ kind }: { kind: Cohort["id"] }) {
       return (
         <img
           src="/images/slide.webp"
-          alt="Illustrative stained tissue section"
+          alt="Gastric biopsy stained with hematoxylin and eosin"
+          width={850}
+          height={636}
           loading="lazy"
         />
       );
@@ -152,7 +154,9 @@ function RecordPreview({ cohort }: { cohort: Cohort }) {
           <Preview kind={id} />
         )}
         <span>
-          {id === "image" && !linked ? "PA + lateral" : "Synthetic example"}
+          {!linked && "previewLabel" in cohort
+            ? cohort.previewLabel
+            : "Synthetic example"}
         </span>
       </div>
       <figcaption>

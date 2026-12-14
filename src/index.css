@@ -89,7 +89,7 @@ summary::-webkit-details-marker {
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html[data-smooth-scroll] {
     scroll-behavior: smooth;
   }
   button:active {

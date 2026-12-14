@@ -244,19 +244,23 @@ function Hospitals({ inquire }: { inquire: Inquire }) {
 export default function App() {
   const [selected, select] = useState(0);
   useEffect(() => {
-    // A fresh link may arrive before React mounts or the display font loads.
+    // Let the browser place a fresh fragment instantly while the fonts load.
+    // Animating that first scroll can land on the fallback font's layout.
     const hash = window.location.hash;
-    if (!hash || hash === "#top") return;
-    const target = document.getElementById(hash.slice(1));
-    if (!target) return;
+    const target =
+      hash && hash !== "#top" ? document.getElementById(hash.slice(1)) : null;
     let cancelled = false;
     document.fonts.ready.then(() => {
-      if (cancelled || window.location.hash !== hash) return;
-      target.focus({ preventScroll: true });
-      target.scrollIntoView({ behavior: "instant" });
+      if (cancelled) return;
+      if (target && window.location.hash === hash) {
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ behavior: "instant" });
+      }
+      document.documentElement.setAttribute("data-smooth-scroll", "");
     });
     return () => {
       cancelled = true;
+      document.documentElement.removeAttribute("data-smooth-scroll");
     };
   }, []);
   useEffect(() => {

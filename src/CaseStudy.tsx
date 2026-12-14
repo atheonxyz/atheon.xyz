@@ -98,7 +98,7 @@ export function CaseStudy({ inquire }: { inquire: Inquire }) {
           tabIndex={-1}
         >
           <div className={s.demoTop}>
-            <span>Synthetic case</span>
+            <span>Example case</span>
             <span>
               Score {correctCount} / {stages.length}
             </span>
@@ -151,7 +151,7 @@ export function CaseStudy({ inquire }: { inquire: Inquire }) {
                   <a
                     className={s.link}
                     href={download}
-                    download="atheon-synthetic-case.json"
+                    download="atheon-example-case.json"
                   >
                     Download JSON <Icon name="download" size={17} />
                   </a>
@@ -264,7 +264,7 @@ export function Comparison({ inquire }: { inquire: Inquire }) {
           </button>
         </div>
         <div className={s.report}>
-          <table aria-label="Illustrative runs on the synthetic MRI case">
+          <table aria-label="Illustrative runs on the example MRI case">
             <thead>
               <tr>
                 <th scope="col">Illustrative runs</th>

@@ -156,7 +156,7 @@ function RecordPreview({ cohort }: { cohort: Cohort }) {
         <span>
           {!linked && "previewLabel" in cohort
             ? cohort.previewLabel
-            : "Synthetic example"}
+            : "Sample record"}
         </span>
       </div>
       <figcaption>

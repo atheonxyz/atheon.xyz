@@ -56,6 +56,15 @@ test("the production HTML includes all destinations before React runs", () => {
   assert.ok(existsSync("dist/images/share.jpg"));
 });
 
+test("the landing page and shared case label the exercise as an example", () => {
+  for (const name of ["index.html", "case.html"]) {
+    const page = read(name);
+    assert.match(page, />Example case</);
+    assert.match(page, /Illustrative runs on the example MRI case/);
+    assert.doesNotMatch(page, /synthetic|usetrinity|\btrinity\b/i);
+  }
+});
+
 test("the example comparison distinguishes sample runs from measured model performance", () => {
   const page = read("index.html");
   assert.match(page, /Illustrative runs/);

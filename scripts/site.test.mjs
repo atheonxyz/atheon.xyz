@@ -44,6 +44,12 @@ test("the production HTML includes all destinations before React runs", () => {
   assert.ok(existsSync("dist/images/axial-t1.webp"));
 });
 
+test("Google and Bing can verify the static homepage", () => {
+  const head = read("index.html").split("</head>")[0];
+  assert.match(head, /name="google-site-verification"\s+content="[\w-]+"/);
+  assert.match(head, /name="msvalidate\.01"\s+content="[A-F0-9]{32}"/);
+});
+
 test("all pages use Atheon's local fonts and omit the retired About section", () => {
   for (const url of paths) {
     const page = read(pageName(url.pathname));

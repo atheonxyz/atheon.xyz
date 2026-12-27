@@ -151,7 +151,9 @@ export function Data({ inquire }: { inquire: Inquire }) {
               </ol>
               <div className={s.ticks} aria-hidden="true">
                 {areas.map(([name], i) => (
-                  <i key={name} data-on={i <= active} />
+                  <i key={name} data-on={active === i}>
+                    {name}
+                  </i>
                 ))}
               </div>
             </div>

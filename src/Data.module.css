@@ -94,9 +94,13 @@
     font-size: clamp(1.25rem, 1.8vw, 1.625rem);
   }
   .side ol {
-    margin-top: auto;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
   }
   .side li {
+    flex: 1 0 auto;
     padding-block: 0;
   }
   .side h3 button {
@@ -180,9 +184,10 @@
       color: var(--muted);
     }
     .side ol {
-      margin-block: auto;
+      justify-content: center;
     }
     .side li {
+      flex: none;
       border: 0;
     }
     .side li[data-on="false"] {
@@ -196,17 +201,42 @@
       font-size: 1rem;
     }
     .ticks {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
     }
     .ticks i {
-      height: 2px;
-      background: var(--line);
-      transition: background-color 300ms;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      font: 400 0.8125rem/1.4 var(--sans);
+      color: #85858f;
+      transition:
+        color 300ms,
+        border-color 300ms;
     }
     .ticks [data-on="true"] {
-      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--ink);
     }
+  }
+}
+
+/* Short phones have room for a progress bar but not the names. */
+@media (min-height: 36rem) and (max-height: 47rem) and (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
+  .ticks {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+  }
+  .ticks i {
+    height: 2px;
+    padding: 0;
+    border: 0;
+    background: var(--line);
+    font-size: 0;
+  }
+  .ticks [data-on="true"] {
+    background: var(--accent);
   }
 }

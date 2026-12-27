@@ -110,6 +110,9 @@ img {
   letter-spacing: 0;
   text-transform: lowercase;
 }
+.brand img {
+  filter: brightness(0) invert(0.92);
+}
 
 
 .site-nav nav {

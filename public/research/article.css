@@ -98,7 +98,7 @@ a:focus-visible, pre:focus-visible {
   height: 1.6rem;
   content: "";
   background: currentColor;
-  mask: url("/logo.svg") center / contain no-repeat;
+  mask: url("/favicon.svg") center / contain no-repeat;
 }
 
 .hero { padding-block: clamp(3.5rem, 8vw, 7.5rem) clamp(3rem, 7vw, 6rem); }

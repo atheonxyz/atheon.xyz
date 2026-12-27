@@ -1,15 +1,8 @@
 /** The four figures in the patient history section. `t` runs from 0 to 1. */
-import { mix, span } from "./motion";
-import type { Volume } from "./volume";
+import { clamp, mix, span } from "./motion";
 
 type Context = CanvasRenderingContext2D;
-type Scene = (
-  c: Context,
-  wide: number,
-  high: number,
-  t: number,
-  volume: Volume | null,
-) => void;
+type Scene = (c: Context, wide: number, high: number, t: number) => void;
 
 const pink = "#d98fa5";
 const deep = "#8a2a4a";
@@ -37,64 +30,101 @@ function dot(
   }
 }
 
-/** A year as a dial. The scan is uncovered as the year goes round. */
-const visits = [0, 2, 3, 9, 10, 17, 26, 27, 39, 51];
-const year: Scene = (c, wide, high, t, volume) => {
+/** Four years as a spiral, from the first visit in the middle out to today. */
+const turns = 4;
+type Kind = "note" | "scan" | "course";
+/** When each record falls, in years, and how long a course of treatment ran. */
+const history: [number, Kind, number?][] = [
+  [0, "note"],
+  [0.14, "note"],
+  [0.33, "scan"],
+  [0.52, "note"],
+  [0.8, "note"],
+  [1.02, "note"],
+  [1.2, "note"],
+  [1.36, "scan"],
+  [1.47, "note"],
+  [1.55, "course", 0.32],
+  [1.98, "note"],
+  [2.1, "note"],
+  [2.24, "note"],
+  [2.34, "scan"],
+  [2.45, "note"],
+  [2.52, "course", 0.42],
+  [3.02, "note"],
+  [3.12, "note"],
+  [3.23, "note"],
+  [3.35, "scan"],
+  [3.5, "note"],
+  [3.62, "note"],
+  [3.78, "note"],
+  [3.92, "note"],
+];
+const years: Scene = (c, wide, high, t) => {
   const x = wide / 2;
   const y = high / 2;
-  const r = Math.min(wide, high) * 0.46;
-  const at = span(t, 0, 1) * 52;
-  const start = -Math.PI / 2;
+  const reach = Math.min(wide * 0.46, high * 0.47, high / 2 - 12);
+  const now = span(t, 0, 1) * turns;
+  const point = (year: number): [number, number] => {
+    const angle = -Math.PI / 2 + year * turn;
+    const r = reach * mix(0.14, 1, year / turns);
+    return [x + Math.cos(angle) * r, y + Math.sin(angle) * r];
+  };
+  const path = (from: number, to: number) => {
+    c.beginPath();
+    const steps = Math.max(2, Math.ceil((to - from) * 90));
+    for (let i = 0; i <= steps; i++)
+      c.lineTo(...point(mix(from, to, i / steps)));
+  };
+  c.lineCap = "round";
+  c.strokeStyle = line;
   c.lineWidth = 1;
-  dot(c, x, y, r, undefined, line);
-  const inner = r * 0.78;
-  if (volume) {
-    c.save();
-    c.beginPath();
-    c.arc(x, y, inner, 0, turn);
-    c.clip();
-    const { image } = volume[9];
-    const size = (inner * 2) / 244;
-    const place = (alpha: number) => {
-      c.globalAlpha = alpha;
-      c.drawImage(
-        image,
-        x - (image.width / 2) * size,
-        y - (image.height / 2) * size,
-        image.width * size,
-        image.height * size,
-      );
-    };
-    place(0.12);
-    c.beginPath();
-    c.moveTo(x, y);
-    c.arc(x, y, inner, start, start + (at / 52) * turn);
-    c.clip();
-    place(1);
-    c.restore();
-  }
-  dot(c, x, y, inner, undefined, line);
-  for (let week = 0; week < 52; week++) {
-    const angle = start + (week / 52) * turn;
-    const visit = visits.includes(week);
-    const past = week <= at;
-    c.strokeStyle = visit && past ? pink : past ? "#77777f" : "#3c3c44";
-    c.lineWidth = visit && past ? 4 : 1.2;
-    c.beginPath();
-    c.moveTo(x + Math.cos(angle) * r * 0.85, y + Math.sin(angle) * r * 0.85);
-    c.lineTo(
-      x + Math.cos(angle) * r * (visit && past ? 0.95 : 0.91),
-      y + Math.sin(angle) * r * (visit && past ? 0.95 : 0.91),
-    );
+  path(0, turns);
+  c.stroke();
+  if (now > 0) {
+    c.strokeStyle = deep;
+    c.lineWidth = 2;
+    path(0, now);
     c.stroke();
   }
-  c.strokeStyle = pink;
-  c.lineWidth = 2;
-  c.beginPath();
-  c.arc(x, y, r, start, start + (at / 52) * turn);
-  c.stroke();
-  const end = start + (at / 52) * turn;
-  dot(c, x + Math.cos(end) * r, y + Math.sin(end) * r, 4, "#fff");
+  for (const [from, kind, length = 0] of history)
+    if (kind === "course" && from < now) {
+      c.strokeStyle = pink;
+      c.lineWidth = Math.max(6, reach * 0.035);
+      path(from, Math.min(now, from + length));
+      c.stroke();
+    }
+
+  // Each scan is joined to the one before it.
+  const scans = history.filter(([, kind]) => kind === "scan");
+  c.strokeStyle = "#fff";
+  c.lineWidth = 1.2;
+  scans.slice(1).forEach(([year], i) => {
+    const grown = clamp((now - year) / 0.18);
+    if (!grown) return;
+    const [ax, ay] = point(scans[i][0]);
+    const [bx, by] = point(year);
+    c.beginPath();
+    c.moveTo(ax, ay);
+    c.lineTo(mix(ax, bx, grown), mix(ay, by, grown));
+    c.stroke();
+  });
+  for (const [year, kind] of history) {
+    if (kind === "course") continue;
+    const here = clamp((now - year) / 0.08 + (year ? 0 : 1));
+    const [px, py] = point(year);
+    if (kind === "scan") {
+      const r = Math.max(6, reach * 0.034);
+      if (here) dot(c, px, py, r * mix(1.7, 1, here), "#fff");
+      else dot(c, px, py, r * 0.7, "#09090b", "#5b5b66");
+    } else if (here) dot(c, px, py, mix(7, 4.2, here), pink);
+    else dot(c, px, py, 3, "#09090b", "#4b4b55");
+  }
+  const [hx, hy] = point(now);
+  c.globalAlpha = 0.25;
+  dot(c, hx, hy, 11, "#fff");
+  c.globalAlpha = 1;
+  dot(c, hx, hy, 4.5, "#fff");
 };
 
 /** Record types as lanes, and the present as a line crossing them. */
@@ -242,4 +272,4 @@ const outcomes: Scene = (c, wide, high, t) => {
   dot(c, left, middle, 6, "#fff");
 };
 
-export const scenes: Scene[] = [year, timing, change, outcomes];
+export const scenes: Scene[] = [years, timing, change, outcomes];

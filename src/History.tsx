@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { clamp, followScroll, jumpTo } from "./motion";
 import { scenes } from "./scenes";
-import { loadVolume, prepare, type Volume } from "./volume";
+import { prepare } from "./volume";
 import s from "./History.module.css";
 
 const parts: {
@@ -15,7 +15,7 @@ const parts: {
     tab: "History",
     text: "Every visit, scan, note and result for one patient, linked in the order it happened.",
     caption:
-      "Each tick is a week of one year, and the pink ticks are visits. Illustration.",
+      "Each turn is a year. White marks are scans, and thick lines are treatment. Illustration.",
     label: "What a history can hold",
     note: "First consultation, tests, diagnosis, treatment and follow-up. You choose the time window, and we check with the hospital what can be linked.",
   },
@@ -59,13 +59,6 @@ export function History() {
     ]);
     const shown = parts.map(() => NaN);
     const drawn = parts.map(() => "");
-    let volume: Volume | null = null;
-    let cancelled = false;
-    loadVolume("/images/axial-t1.webp").then((loaded) => {
-      if (cancelled) return;
-      volume = loaded;
-      drawn[0] = "";
-    });
     // Canvas labels need redrawing once their typeface has loaded.
     document.fonts.load("14px Outfit").then(() => drawn.fill(""));
     const stop = followScroll(element, parts.length, (at, elapsed) => {
@@ -98,13 +91,10 @@ export function History() {
         if (key === drawn[i]) return;
         drawn[i] = key;
         const { context, wide, high } = prepare(canvas);
-        if (wide && high) scenes[i](context, wide, high, shown[i], volume);
+        if (wide && high) scenes[i](context, wide, high, shown[i]);
       });
     });
-    return () => {
-      cancelled = true;
-      stop();
-    };
+    return stop;
   }, []);
 
   return (

@@ -6,7 +6,6 @@ import { Story } from "./Story";
 import { Study } from "./Study";
 import { Data } from "./Data";
 import { History } from "./History";
-import { Mark } from "./Mark";
 import { Work } from "./Work";
 import s from "./App.module.css";
 
@@ -52,7 +51,17 @@ const questions = [
 function Brand() {
   return (
     <a className={s.brand} href="#top" aria-label="Atheon">
-      <Mark />
+      <svg
+        viewBox="0 0 200 200"
+        width="28"
+        height="28"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path opacity="0.9" d="M100 20 180 180H155L100 70 45 180H20Z" />
+        <path opacity="0.7" d="M100 75 145 165H125L100 115 75 165H55Z" />
+        <path opacity="0.5" d="M100 125 115 155H85Z" />
+      </svg>
       <span>atheon</span>
     </a>
   );

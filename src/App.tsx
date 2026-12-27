@@ -308,7 +308,7 @@ export default function App() {
             </div>
           </div>
           <div className={s.legal}>
-            <span>© {new Date().getFullYear()} Atheon</span>
+            <span>© {Math.max(2027, new Date().getFullYear())} Atheon</span>
             <a href="#top">
               Back to top <Arrow angle={-90} size={16} />
             </a>

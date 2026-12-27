@@ -292,3 +292,15 @@
     font-size: 0.875rem;
   }
 }
+
+/* Where the height is short, the words and rows matter more than the note. */
+@media (min-height: 36rem) and (max-height: 47rem) and (prefers-reduced-motion: no-preference),
+  (min-height: 36rem) and (max-height: 58rem) and (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
+  .text {
+    gap: 0.75rem;
+  }
+  .note :is(strong, p),
+  .note:not(:has(a)) {
+    display: none;
+  }
+}

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Arrow, Icon } from "./Icons";
-import { cohorts } from "./cohorts";
 import { Inquiry, type Inquire } from "./Inquiry";
 import { email, inquiryMailto, type Topic } from "./inquiryRoutes";
+import { Story } from "./Story";
 import { Study } from "./Study";
-import { Library } from "./Library";
-import { CaseStudy, Comparison } from "./CaseStudy";
+import { Data } from "./Data";
+import { History } from "./History";
+import { Mark } from "./Mark";
+import { Work } from "./Work";
 import s from "./App.module.css";
 
 const questions = [
@@ -22,7 +24,7 @@ const questions = [
     "You choose the time window and the records you need. A history can span the first consultation, tests, diagnosis, treatment and follow-up. Before a pilot, we check which records the hospital can link and flag any gaps.",
   ],
   [
-    "What can I request beyond the examples?",
+    "Which records can I request?",
     "We welcome requests across medical specialties. Tell us what your model needs to learn, which patients to include and what follow-up you need. We’ll confirm availability with each institution.",
   ],
   [
@@ -50,40 +52,23 @@ const questions = [
 function Brand() {
   return (
     <a className={s.brand} href="#top" aria-label="Atheon">
-      <svg
-        viewBox="0 0 200 200"
-        width="28"
-        height="28"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path opacity="0.9" d="M100 20 180 180H155L100 70 45 180H20Z" />
-        <path opacity="0.7" d="M100 75 145 165H125L100 115 75 165H55Z" />
-        <path opacity="0.5" d="M100 125 115 155H85Z" />
-      </svg>
+      <Mark />
       <span>atheon</span>
     </a>
   );
 }
 
-function Header({
-  select,
-  inquire,
-}: {
-  select: (i: number) => void;
-  inquire: Inquire;
-}) {
-  const [panel, setPanel] = useState<"nav" | "data" | null>(null);
+function Header({ inquire }: { inquire: Inquire }) {
+  const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
-  const datasetToggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const compactHeader = window.matchMedia("(max-width: 900px)");
     function onResize() {
       setMobile(compactHeader.matches);
-      setPanel(null);
+      setOpen(false);
     }
     onResize();
     compactHeader.addEventListener("change", onResize);
@@ -91,7 +76,7 @@ function Header({
       setScrolled(window.scrollY > 24);
     }
     function outside(e: Event) {
-      if (!header.current?.contains(e.target as Node)) setPanel(null);
+      if (!header.current?.contains(e.target as Node)) setOpen(false);
     }
     onScroll();
     window.addEventListener("scroll", onScroll);
@@ -104,34 +89,29 @@ function Header({
       document.removeEventListener("focusin", outside);
     };
   }, []);
-  function togglePanel(button: HTMLButtonElement, name: "nav" | "data") {
-    // Safari doesn't focus buttons on click. Keep Escape and Tab in the menu.
-    button.focus({ preventScroll: true });
-    setPanel(panel === name ? null : name);
-  }
   const contact = (
     <button
       className={s.navCta}
       onClick={() => {
-        setPanel(null);
+        setOpen(false);
         inquire("General inquiry");
       }}
     >
-      Get in touch <Arrow angle={-45} size={16} />
+      Get in touch
     </button>
   );
   return (
     <header
       ref={header}
-      className={scrolled || panel ? s.solid : ""}
+      className={scrolled || open ? s.solid : ""}
       onKeyDown={(e) => {
-        if (e.key === "Escape" && panel) {
-          (panel === "nav" ? toggle : datasetToggle).current?.focus();
-          setPanel(null);
+        if (e.key === "Escape" && open) {
+          toggle.current?.focus();
+          setOpen(false);
         }
       }}
       onClick={(e) => {
-        if ((e.target as Element).closest("a")) setPanel(null);
+        if ((e.target as Element).closest("a")) setOpen(false);
       }}
     >
       <div className={s.wrap + " " + s.header}>
@@ -140,43 +120,21 @@ function Header({
         <button
           className={s.menu}
           ref={toggle}
-          aria-expanded={panel === "nav"}
+          aria-expanded={open}
           aria-controls="nav"
           aria-label="Toggle navigation"
-          onClick={(e) => togglePanel(e.currentTarget, "nav")}
+          onClick={(e) => {
+            // Safari doesn't focus buttons on click. Keep Escape and Tab in the menu.
+            e.currentTarget.focus({ preventScroll: true });
+            setOpen(!open);
+          }}
         >
-          <Icon name={panel === "nav" ? "close" : "menu"} />
+          <Icon name={open ? "close" : "menu"} />
         </button>
-        <nav
-          aria-label="Main"
-          id="nav"
-          className={panel === "nav" ? s.open : ""}
-        >
-          <a href="#labs">Evaluations</a>
-          {mobile ? (
-            <a href="#datasets">Datasets</a>
-          ) : (
-            <div className={s.dropdown}>
-              <button
-                ref={datasetToggle}
-                aria-expanded={panel === "data"}
-                aria-controls="categories"
-                onClick={(e) => togglePanel(e.currentTarget, "data")}
-              >
-                Datasets <Icon name="down" size={15} />
-              </button>
-              <div id="categories" hidden={panel !== "data"}>
-                {cohorts.map(({ id, label }, i) => (
-                  <a key={id} href="#datasets" onClick={() => select(i)}>
-                    <span aria-hidden="true">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    {label}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
+        <nav aria-label="Main" id="nav" className={open ? s.open : ""}>
+          <a href="#history">Patient histories</a>
+          <a href="#data">Data</a>
+          <a href="#labs">What we do</a>
           <a href="#hospitals">For hospitals</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -193,24 +151,24 @@ function Hero({ inquire }: { inquire: Inquire }) {
         <div className={s.intro}>
           <h1>Test medical AI as cases unfold.</h1>
           <p>
-            We turn clinical records, imaging and follow-up outcomes into
-            interactive cases. See where your model jumps to conclusions,
-            misses new evidence or changes its answer for the right reasons.
+            We link scans, notes, results and outcomes from the same patient
+            over time. See where your model jumps to conclusions, misses new
+            evidence or changes its answer for the right reasons.
           </p>
           <div className={s.actions}>
-            <a href="#clinical-case" className={s.button}>
-              Explore an evaluation <Arrow angle={90} />
+            <a href="#history" className={s.button}>
+              See how it works
             </a>
             <button
               className={s.secondary}
               onClick={() => inquire("Clinical evaluation")}
             >
-              Talk to us <Arrow angle={-45} size={17} />
+              Talk to us
             </button>
           </div>
         </div>
-        <Study />
       </div>
+      <Study />
     </section>
   );
 }
@@ -218,7 +176,6 @@ function Hospitals({ inquire }: { inquire: Inquire }) {
   return (
     <section id="hospitals" tabIndex={-1} className={s.wrap + " " + s.partners}>
       <div className={s.copy}>
-        <div className={s.eyebrow}>For hospitals</div>
         <h2>Your institution sets the terms.</h2>
         <p>
           Tell us which records your team can link across visits. You decide who
@@ -228,7 +185,7 @@ function Hospitals({ inquire }: { inquire: Inquire }) {
           className={s.button}
           onClick={() => inquire("Hospital partnership")}
         >
-          Become a data partner <Arrow angle={-45} />
+          Become a data partner
         </button>
         <a className={s.resourceLink} href="/briefs/hospitals.pdf">
           Hospital partnership guide (PDF) <Icon name="download" size={16} />
@@ -251,12 +208,13 @@ function Hospitals({ inquire }: { inquire: Inquire }) {
 }
 
 export default function App() {
-  const [selected, select] = useState(0);
   useEffect(() => {
     // Let the browser place a fresh fragment instantly while the fonts load.
     // Animating that first scroll can land on the fallback font's layout.
     const { hash, pathname, search } = window.location;
-    const demo = pathname === "/case" || new URLSearchParams(search).get("demo") === "clinical-case";
+    const demo =
+      pathname === "/case" ||
+      new URLSearchParams(search).get("demo") === "clinical-case";
     const id = hash.slice(1) || (demo ? "clinical-case" : "");
     const target = id && id !== "top" ? document.getElementById(id) : null;
     let cancelled = false;
@@ -284,7 +242,7 @@ export default function App() {
       },
       { rootMargin: "0px 0px -5%" },
     );
-    const reveal = [s.copy, s.sample, s.demo, s.faq];
+    const reveal = [s.copy, s.faq];
     document
       .querySelectorAll(reveal.map((name) => "." + name).join(","))
       .forEach((element) => observer.observe(element));
@@ -292,29 +250,32 @@ export default function App() {
   }, []);
   const [request, setRequest] = useState<{
     initialTopic: Topic;
-    example?: string;
+    initialBrief?: string;
   } | null>(null);
-  const inquire: Inquire = (initialTopic, example) =>
-    setRequest({ initialTopic, example });
+  const inquire: Inquire = (initialTopic, initialBrief) =>
+    setRequest({ initialTopic, initialBrief });
   return (
     <>
       <a className={s.skip} href="#main">
         Skip to content
       </a>
-      <Header select={select} inquire={inquire} />
+      <div className={s.rails} aria-hidden="true" />
+      <Header inquire={inquire} />
       <main id="main">
         <Hero inquire={inquire} />
-        <CaseStudy inquire={inquire} />
-        <Comparison inquire={inquire} />
-        <Library selected={selected} select={select} inquire={inquire} />
+        <Story />
+        <History />
+        <Data inquire={inquire} />
+        <Work />
         <Hospitals inquire={inquire} />
       </main>
       <footer>
         <div className={s.wrap}>
           <div className={s.footerLinks}>
             <Brand />
-            <a href="#labs">Evaluations</a>
-            <a href="#datasets">Datasets</a>
+            <a href="#history">Patient histories</a>
+            <a href="#data">Data</a>
+            <a href="#labs">What we do</a>
             <a href="#hospitals">For hospitals</a>
             <a href="#faq">FAQ</a>
             <a href={inquiryMailto("General inquiry")}>
@@ -324,6 +285,7 @@ export default function App() {
           <div className={s.referenceLinks}>
             <div>
               <a href="/research/clinical-timeline">Research</a>
+              <a href="/briefs/pilot.pdf">Pilot guide</a>
               <a href="/hiring">Careers</a>
               <a href="/privacy">Privacy</a>
               <a href="/terms">Terms</a>

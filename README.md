@@ -4,8 +4,7 @@ Atheon builds training and evaluation infrastructure for medical AI. Test
 what a model can conclude at each point in a patient history, then compare
 how different runs respond when new evidence arrives.
 
-- [Try the evaluation](https://atheon.xyz/#clinical-case)
-- [Compare two illustrative runs](https://atheon.xyz/#comparison)
+- [Patient histories](https://atheon.xyz/#history)
 - [Reproduce the scores and export model inputs](evaluation/README.md)
 - [Compare your own runs with the standalone evaluator](https://github.com/atheonxyz/clinical-evals)
 - [Read the worked example](https://atheon.xyz/research/clinical-timeline)

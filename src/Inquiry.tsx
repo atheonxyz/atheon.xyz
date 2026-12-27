@@ -3,26 +3,22 @@ import { Icon } from "./Icons";
 import { inquiryMailto, inquiryRoutes, type Topic } from "./inquiryRoutes";
 import s from "./App.module.css";
 
-export type Inquire = (topic: Topic, example?: string) => void;
+export type Inquire = (topic: Topic, brief?: string) => void;
 
 export function Inquiry({
   initialTopic,
-  example,
+  initialBrief,
   onClose,
 }: {
   initialTopic: Topic;
-  example?: string;
+  initialBrief?: string;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [topic, setTopic] = useState(initialTopic);
-  const [drafts, setDrafts] = useState<Partial<Record<Topic, string>>>(
-    example
-      ? {
-          [initialTopic]: "I’m interested in a cohort like “" + example + "”. ",
-        }
-      : {},
-  );
+  const [drafts, setDrafts] = useState<Partial<Record<Topic, string>>>({
+    [initialTopic]: initialBrief,
+  });
   const brief = drafts[topic] ?? "";
   const { recipient, prompt } = inquiryRoutes[topic];
 
@@ -75,7 +71,9 @@ export function Inquiry({
             }}
           >
             {Object.keys(inquiryRoutes).map((t) => (
-              <option key={t} value={t}>{t}</option>
+              <option key={t} value={t}>
+                {t}
+              </option>
             ))}
           </select>
         </label>

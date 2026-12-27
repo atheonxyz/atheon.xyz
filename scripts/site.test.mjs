@@ -31,13 +31,13 @@ test("www redirects to the canonical hostname and retains the path and query", (
 test("the production HTML includes all destinations before React runs", () => {
   const page = read("index.html");
   let previous = -1;
-  for (const id of ["labs", "clinical-case", "comparison", "datasets", "hospitals", "faq"]) {
+  for (const id of ["history", "clinical-case", "data", "labs", "hospitals", "faq"]) {
     const position = page.indexOf('id="' + id + '"');
     assert.ok(position > previous, id);
     previous = position;
   }
   assert.match(page, /<h1>Test medical AI as cases unfold\.<\/h1>/);
-  assert.match(page, /href="#clinical-case"[^>]*>Explore an evaluation/);
+  assert.match(page, /href="#history"[^>]*>See how it works/);
   assert.match(page, /<button[^>]*>Talk to us/);
   assert.doesNotMatch(page, /Real patient histories for medical AI/);
   for (const capability of ["Atheon Evals", "Atheon Data", "Atheon Environments"]) {
@@ -59,19 +59,20 @@ test("the production HTML includes all destinations before React runs", () => {
 test("the landing page and shared case label the exercise as an example", () => {
   for (const name of ["index.html", "case.html"]) {
     const page = read(name);
-    assert.match(page, />Example case</);
-    assert.match(page, /Illustrative runs on the example MRI case/);
+    assert.match(page, /One patient, over time/);
     assert.doesNotMatch(page, /synthetic|usetrinity|\btrinity\b/i);
   }
 });
 
-test("the example comparison distinguishes sample runs from measured model performance", () => {
+test("the data overview publishes no volumes", () => {
   const page = read("index.html");
-  assert.match(page, /Illustrative runs/);
-  assert.match(page, /Run A/);
-  assert.match(page, /Run B/);
-  assert.match(page, /Day 04/);
-  assert.ok(page.includes('href="https://github.com/atheonxyz/clinical-evals"'));
+  assert.doesNotMatch(page, /\d,000/);
+  assert.match(page, /Longitudinal care/);
+});
+
+test("every patient history figure is labelled as an illustration", () => {
+  const captions = read("index.html").match(/ Illustration\.<\/p>/g) ?? [];
+  assert.equal(captions.length, 4);
 });
 
 test("profile cards retain the case URL even when a service discards query strings and hashes", () => {
@@ -81,12 +82,11 @@ test("profile cards retain the case URL even when a service discards query strin
   assert.match(page, /<meta name="robots" content="noindex/);
   assert.match(page, /<title>[^<]*MRI/);
   assert.match(page, /id="clinical-case"/);
-  assert.match(page, /id="comparison"/);
   assert.doesNotMatch(read("index.html"), /name="robots" content="noindex/);
 });
 
 test("clinical previews ship as WebP images without EXIF or XMP metadata", () => {
-  for (const name of ["axial-t1", "chest-frontal", "chest-lateral", "slide"]) {
+  for (const name of ["axial-t1"]) {
     const file = readFileSync(`dist/images/${name}.webp`);
     assert.equal(file.toString("ascii", 8, 12), "WEBP", name);
     for (let i = 12; i < file.length; ) {
@@ -111,7 +111,7 @@ test("all pages use Atheon's local fonts and omit the retired About section", ()
     assert.ok(page.includes('href="/fonts/atheon.css"'), url.pathname);
   }
   const fonts = read("fonts/atheon.css");
-  for (const family of ["Coconat", "DM Sans", "Host Grotesk"]) {
+  for (const family of ["Coconat", "Outfit", "IBM Plex Mono"]) {
     assert.ok(fonts.includes('font-family: "' + family + '"'), family);
   }
   for (const [, file] of fonts.matchAll(/url\("\/fonts\/([^"]+\.woff2)"\)/g)) {

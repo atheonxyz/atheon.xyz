@@ -1,3 +1,4 @@
+/* The type of trinity-ui-library: Coconat for headings (400 only), Outfit for text, IBM Plex Mono for labels. */
 @font-face {
   font-family: "Coconat";
   src: url("/fonts/coconat-regular.woff2") format("woff2");
@@ -5,53 +6,44 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "DM Sans";
-  src: url("/fonts/dm-sans-latin.woff2") format("woff2");
-  font-weight: 400 700;
+  font-family: "Outfit";
+  src: url("/fonts/outfit-400.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "Host Grotesk";
-  src: url("/fonts/host-grotesk-latin.woff2") format("woff2");
-  font-weight: 400 500;
+  font-family: "Outfit";
+  src: url("/fonts/outfit-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 :root {
-  --serif: "Coconat", Georgia, serif;
-  --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
-  --grotesk: "Host Grotesk", var(--sans);
+  --sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --display: "Coconat", ui-serif, Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --serif: var(--display);
+  --grotesk: var(--sans);
 }
 h1,
 h2 {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-weight: 400;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 h1 {
-  font-size: 3.5rem;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-size: clamp(2.125rem, 3.5vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 h2 {
-  font-size: 2.25rem;
+  font-size: clamp(1.625rem, 2.5vw, 2.25rem);
   line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-@media (width < 1200px) {
-  h1 {
-    line-height: 1.2;
-  }
-  h2 {
-    font-size: 2rem;
-    line-height: 1.1;
-  }
-}
-@media (width < 810px) {
-  h1 {
-    font-size: 2.5rem;
-  }
-  h2 {
-    line-height: 1.2;
-  }
+  letter-spacing: -0.01em;
 }

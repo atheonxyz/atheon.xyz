@@ -1,0 +1,306 @@
+/* Without room or motion the four views are stacked, each beside its figure. */
+.pin {
+  border-top: 1px solid var(--line);
+}
+.inner {
+  position: relative;
+  width: min(100%, 80rem);
+  height: 100%;
+  margin-inline: auto;
+}
+.title {
+  padding: 1.75rem var(--gutter) 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+.part {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding-bottom: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+.figure {
+  position: relative;
+  min-height: min(80vw, 30rem);
+}
+.figure canvas {
+  position: absolute;
+  inset: 1.5rem 1.5rem 4.5rem;
+  width: calc(100% - 3rem);
+  height: calc(100% - 6rem);
+}
+.figure p {
+  position: absolute;
+  inset: auto var(--gutter) 1.25rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.text {
+  padding-inline: var(--gutter);
+}
+.text h3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.words {
+  max-width: 19em;
+  font-size: clamp(1.3125rem, 2.5vw, 2.25rem);
+  line-height: 1.2;
+  font-family: var(--display);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.words span {
+  transition: color 350ms linear;
+}
+.words [data-lit="no"] {
+  color: #4b4b55;
+}
+.words [data-lit="edge"] {
+  color: var(--accent);
+}
+.rows {
+  margin-top: 1.75rem;
+  list-style: none;
+}
+.rows li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 0.15rem 1.25rem;
+  padding-block: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+.rows li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.rows strong {
+  font-weight: 500;
+}
+.rows span {
+  color: var(--text);
+}
+.note {
+  margin-top: 1.75rem;
+}
+.note strong {
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+.note p {
+  max-width: 30em;
+  margin: 0.4rem 0 0.75rem;
+  color: var(--muted);
+}
+.note a {
+  min-height: 2.75rem;
+  text-decoration: underline 1px
+    color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.25em;
+}
+.note a {
+  display: inline-flex;
+  align-items: center;
+}
+.note a:hover {
+  text-decoration-color: currentColor;
+}
+.tabs {
+  display: none;
+}
+@media (max-width: 63.99rem) {
+  .part {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Keep this condition in step with `pinned` in motion.ts. */
+@media (min-height: 36rem) and (prefers-reduced-motion: no-preference) {
+  .pin {
+    height: calc(100svh + 4 * 80svh);
+  }
+  .stage {
+    position: sticky;
+    top: var(--nav);
+    height: calc(100svh - var(--nav));
+    overflow: hidden;
+  }
+  .title {
+    position: absolute;
+    left: 50%;
+    z-index: 1;
+  }
+  .part {
+    position: absolute;
+    inset: 0 0 3.25rem;
+    display: block;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 450ms,
+      visibility 450ms;
+  }
+  .part[data-on="true"] {
+    opacity: 1;
+    visibility: visible;
+  }
+  .figure {
+    position: absolute;
+    inset: 0 50% 0 0;
+    min-height: 0;
+    border-right: 1px solid var(--line);
+  }
+  .figure canvas {
+    inset: 2rem 2rem 5rem;
+    width: calc(100% - 4rem);
+    height: calc(100% - 7rem);
+  }
+  .text {
+    position: absolute;
+    inset: 0 0 0 50%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: 4.5rem 1.75rem;
+  }
+  .rows {
+    margin-top: 0;
+  }
+  .rows li {
+    transition: opacity 400ms;
+  }
+  .rows li::before {
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1px;
+    content: "";
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 700ms var(--ease);
+  }
+  .rows [data-on="true"]::before {
+    transform: none;
+  }
+  .rows [data-on="false"] {
+    opacity: 0.3;
+  }
+  .note {
+    margin-top: 0;
+    opacity: 0;
+    translate: 0 0.75rem;
+    transition:
+      opacity 500ms 150ms,
+      translate 700ms 150ms var(--ease);
+  }
+  .part[data-on="true"] .note {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .tabs {
+    position: absolute;
+    inset: auto 0 0 50%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: 3.25rem;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+  .tabs button {
+    position: relative;
+    font-size: 0.875rem;
+    color: #85858f;
+    transition: color 300ms;
+  }
+  .tabs button + button {
+    border-left: 1px solid var(--line);
+  }
+  .tabs button:hover,
+  .tabs [aria-current] {
+    color: var(--ink);
+  }
+  .tabs i {
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left;
+  }
+  @media (max-width: 63.99rem) {
+    .title {
+      display: none;
+    }
+    .figure {
+      inset: 0 0 auto;
+      height: 48%;
+      border-right: 0;
+    }
+    .figure canvas {
+      inset: 0.75rem 1.25rem 3.25rem;
+      width: calc(100% - 2.5rem);
+      height: calc(100% - 4rem);
+    }
+    .figure p {
+      bottom: 0.6rem;
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+    .text {
+      inset: 48% 0 0;
+      padding-block: 1.1rem 0.5rem;
+      border-top: 1px solid var(--line);
+    }
+    .rows li {
+      grid-template-columns: 7.5rem 1fr;
+      padding-block: 0.6rem;
+      font-size: 0.9375rem;
+      line-height: 1.35;
+    }
+    .note p {
+      margin-block: 0.25rem 0;
+      font-size: 0.9375rem;
+    }
+    .tabs {
+      left: 0;
+      border-left: 0;
+    }
+    .tabs button {
+      font-size: 0.8125rem;
+    }
+  }
+}
+
+/* Small phones: give the words more of the height. */
+@media (min-height: 36rem) and (max-height: 47rem) and (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
+  .figure {
+    height: 40%;
+  }
+  .text {
+    inset: 40% 0 0;
+    padding-block: 0.9rem 0.25rem;
+  }
+  .rows li {
+    padding-block: 0.4rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Where the height is short, the words and rows matter more than the note. */
+@media (min-height: 36rem) and (max-height: 47rem) and (prefers-reduced-motion: no-preference),
+  (min-height: 36rem) and (max-height: 58rem) and (max-width: 63.99rem) and (prefers-reduced-motion: no-preference) {
+  .text {
+    gap: 0.75rem;
+  }
+  .note :is(strong, p),
+  .note:not(:has(a)) {
+    display: none;
+  }
+}

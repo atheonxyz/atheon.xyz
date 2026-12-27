@@ -1,10 +1,9 @@
 /** Ten shapes drawn with the same dots, so one can flow into the next. */
 import { clamp, mix } from "./motion";
-import type { Volume } from "./volume";
 
 /** x and y from -1 to 1, then brightness: 0 is dim, 1 is pink, 2 is white. */
 type Dot = [number, number, number];
-type Shape = (random: () => number, volume: Volume | null) => Dot;
+type Shape = (random: () => number) => Dot;
 
 const total = 3600;
 const turn = Math.PI * 2;
@@ -48,40 +47,67 @@ const longitudinal: Shape = (random) => {
   ];
 };
 
-/** One slice of the MRI: more dots where the scan is brighter. */
-const pixels = new WeakMap<Volume, ImageData>();
-const radiology: Shape = (random, volume) => {
-  if (!volume) {
-    const [x, y] = inDisc(random, 0.8);
-    return [x * 0.8, y, 1];
-  }
-  const { image } = volume[9];
-  const data =
-    pixels.get(volume) ??
-    image.getContext("2d")!.getImageData(0, 0, image.width, image.height);
-  pixels.set(volume, data);
-  const light = (x: number, y: number) => {
-    const at = (y * image.width + x) * 4;
-    return ((data.data[at + 1] / 255) * data.data[at + 3]) / 255;
-  };
-  for (let tries = 0; tries < 200; tries++) {
-    const x = 5 + Math.floor(random() * (image.width - 10));
-    const y = 5 + Math.floor(random() * (image.height - 10));
-    const here = light(x, y);
-    if (here < 0.12) continue;
-    // Compare with the surroundings, so the folds stand out.
-    const around =
-      (light(x - 5, y) + light(x + 5, y) + light(x, y - 5) + light(x, y + 5)) /
-      4;
-    const edge = here - around;
-    if (random() < clamp(edge * 6 + 0.06))
+/** A chest X-ray: ribs, collarbones, spine, heart and diaphragm. */
+/** Half the width of the rib cage at a height. */
+const cage = (y: number) => 0.78 * clamp((y + 1.02) / 1.25) ** 0.4;
+/** The top of the diaphragm. The side with the liver sits higher. */
+const diaphragm = (x: number) => {
+  const side = x < 0 ? 0.54 : 0.62;
+  return side + 0.75 * (Math.abs(x) - 0.36) ** 2;
+};
+const heart = (x: number, y: number) => {
+  const lean = (y - 0.24) * 0.32;
+  const wide = x - 0.12 - lean < 0 ? 0.24 : 0.33;
+  return Math.hypot((x - 0.12 - lean) / wide, (y - 0.24) / 0.42);
+};
+const radiology: Shape = (random) => {
+  for (;;) {
+    const pick = random();
+    const side = random() < 0.5 ? -1 : 1;
+    const along = random();
+    if (pick < 0.56) {
+      // Each rib leaves the spine, rises a little, then drops to the side.
+      const rib = Math.floor(random() * 9);
+      const start = -0.8 + rib * 0.155;
+      const drop = 0.1 + rib * 0.018;
+      const y = start - 0.07 * Math.sin(along * 2.6) + drop * along ** 2.4 * 2;
+      const x = side * mix(0.1, cage(start + drop), along);
+      if (y > diaphragm(x) - 0.02 || heart(x, y) < 1.03) continue;
+      const edge = random() < 0.5 ? -1 : 1;
       return [
-        (x / image.width - 0.5) * 1.68,
-        (y / image.height - 0.5) * 2.1,
-        edge > 0.16 ? 2 : 1,
+        x,
+        y + edge * 0.026 + (random() - 0.5) * 0.012,
+        along > 0.86 ? 2 : 1,
       ];
+    }
+    if (pick < 0.64) {
+      const y = -0.72 - 0.17 * along + 0.05 * Math.sin(along * Math.PI * 2);
+      const edge = random() < 0.5 ? -0.022 : 0.022;
+      return [side * mix(0.07, 0.8, along), y + edge, 2];
+    }
+    if (pick < 0.73) {
+      const bone = Math.floor(random() * 13);
+      const y = -0.95 + bone * 0.125 + random() * 0.085;
+      return [(random() - 0.5) * 0.13, y, 0];
+    }
+    if (pick < 0.88) {
+      // Mostly its outline, with a few dots inside.
+      const outline = random() < 0.7;
+      const angle = random() * turn;
+      const reach = outline ? 1 : Math.sqrt(random());
+      const y = 0.24 + Math.sin(angle) * 0.42 * reach;
+      const x =
+        0.12 +
+        (y - 0.24) * 0.32 +
+        Math.cos(angle) * (Math.cos(angle) < 0 ? 0.24 : 0.33) * reach;
+      if (y > diaphragm(x)) continue;
+      return [x, y + (random() - 0.5) * 0.012, outline ? 1 : 0];
+    }
+    const x = side * mix(0.06, 0.78, along);
+    const top = diaphragm(x);
+    if (random() < 0.6) return [x, top + random() * 0.014, 2];
+    return [x, top + random() ** 2 * 0.26, 0];
   }
-  return [0, 0, 0];
 };
 
 /** A plate of wells, filled to different levels. */
@@ -278,10 +304,10 @@ const order: Shape[] = [
   oncology,
 ];
 
-export function buildShapes(volume: Volume | null) {
+export function buildShapes() {
   return order.map((shape, i) => {
     const random = seeded(i * 7919 + 17);
-    const dots = Array.from({ length: total }, () => shape(random, volume));
+    const dots = Array.from({ length: total }, () => shape(random));
     // Neighbours stay near each other from one shape to the next.
     return dots.sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0]));
   });

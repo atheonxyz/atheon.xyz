@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Inquire } from "./Inquiry";
 import { clamp, followScroll, jumpTo } from "./motion";
 import { buildShapes, drawShapes } from "./shapes";
-import { loadVolume, prepare } from "./volume";
+import { prepare } from "./volume";
 import s from "./Data.module.css";
 
 /** In the order of the shapes in shapes.ts. */
@@ -52,18 +52,9 @@ export function Data({ inquire }: { inquire: Inquire }) {
 
   useEffect(() => {
     const target = canvas.current!;
-    let shapes: ReturnType<typeof buildShapes> | null = null;
-    let cancelled = false;
+    const shapes = buildShapes();
     let shown = NaN;
     let drawn = "";
-    loadVolume("/images/axial-t1.webp").then(
-      (volume) => {
-        if (!cancelled) shapes = buildShapes(volume);
-      },
-      () => {
-        if (!cancelled) shapes = buildShapes(null);
-      },
-    );
     const stop = followScroll(pin.current!, areas.length, (at, elapsed) => {
       setPinned(at !== null);
       if (at === null) return;
@@ -80,15 +71,12 @@ export function Data({ inquire }: { inquire: Inquire }) {
         target.clientWidth,
         target.clientHeight,
       ].join();
-      if (!shapes || key === drawn) return;
+      if (key === drawn) return;
       drawn = key;
       const { context, wide, high } = prepare(target);
       if (wide && high) drawShapes(context, wide, high, shapes, shown);
     });
-    return () => {
-      cancelled = true;
-      stop();
-    };
+    return stop;
   }, []);
 
   return (

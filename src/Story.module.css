@@ -1,0 +1,134 @@
+.story {
+  position: relative;
+  width: calc(min(100%, 80rem) - 2 * var(--gutter));
+  margin-inline: auto;
+  padding-block: clamp(6rem, 14vw, 12rem);
+}
+.story p {
+  max-width: 15em;
+  font-family: var(--display);
+  font-size: clamp(1.875rem, 4vw, 3.75rem);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.story p:last-child {
+  max-width: 16.5em;
+  margin-left: auto;
+}
+.story u {
+  white-space: nowrap;
+  text-decoration: underline 1px
+    color-mix(in srgb, var(--accent) 80%, transparent);
+  text-underline-offset: 0.16em;
+}
+.story [data-word] {
+  transition: color 350ms linear;
+}
+.story [data-lit="no"] {
+  color: #4b4b55;
+}
+.story [data-lit="edge"] {
+  color: var(--accent);
+}
+.between {
+  position: relative;
+  height: clamp(13rem, 22vw, 19rem);
+}
+.between svg {
+  position: absolute;
+  top: 12%;
+  left: 30%;
+  width: auto;
+  height: 76%;
+  overflow: visible;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.between path:first-child {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--drawn, 1));
+}
+.between .head {
+  opacity: clamp(0, (var(--drawn, 1) - 0.93) * 20, 1);
+}
+.between li {
+  /* Tags appear one after another as the arrow is drawn, and drift a little. */
+  --in: clamp(0, (var(--drawn, 1) - var(--from)) * 5, 1);
+  position: absolute;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--raised);
+  font: 400 0.8125rem/1.4 var(--mono);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  list-style: none;
+  color: var(--text);
+  opacity: var(--in);
+  translate: 0 calc((1 - var(--drawn, 1)) * var(--drift));
+}
+.between li:nth-child(1) {
+  --from: 0;
+  --drift: 2rem;
+  top: 24%;
+  left: 2%;
+}
+.between li:nth-child(2) {
+  --from: 0.12;
+  --drift: 4rem;
+  top: -8%;
+  right: 6%;
+}
+.between li:nth-child(3) {
+  --from: 0.24;
+  --drift: 3rem;
+  top: 66%;
+  left: 13%;
+}
+.between li:nth-child(4) {
+  --from: 0.36;
+  --drift: 5rem;
+  top: 20%;
+  left: 56%;
+}
+.between li:nth-child(5) {
+  --from: 0.48;
+  --drift: 3rem;
+  top: 48%;
+  right: 0;
+}
+@media (max-width: 47.99rem) {
+  .between {
+    height: 21rem;
+  }
+  .between svg {
+    top: 8%;
+    left: 8%;
+    height: 84%;
+    width: 62%;
+  }
+  .between li:nth-child(1) {
+    top: 6%;
+    left: 20%;
+  }
+  .between li:nth-child(2) {
+    top: 19%;
+    right: 0;
+  }
+  .between li:nth-child(3) {
+    top: 60%;
+    left: 0;
+  }
+  .between li:nth-child(4) {
+    top: 77%;
+    left: 14%;
+  }
+  .between li:nth-child(5) {
+    top: 35%;
+    left: 20%;
+    right: auto;
+  }
+}

@@ -65,6 +65,27 @@
 .words [data-lit="edge"] {
   color: var(--accent);
 }
+.rows {
+  margin-top: 1.75rem;
+  list-style: none;
+}
+.rows li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 0.15rem 1.25rem;
+  padding-block: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+.rows li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.rows strong {
+  font-weight: 500;
+}
+.rows span {
+  color: var(--text);
+}
 .note {
   margin-top: 1.75rem;
 }
@@ -150,6 +171,28 @@
     justify-content: space-between;
     padding-block: 4.5rem 1.75rem;
   }
+  .rows {
+    margin-top: 0;
+  }
+  .rows li {
+    transition: opacity 400ms;
+  }
+  .rows li::before {
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1px;
+    content: "";
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 700ms var(--ease);
+  }
+  .rows [data-on="true"]::before {
+    transform: none;
+  }
+  .rows [data-on="false"] {
+    opacity: 0.3;
+  }
   .note {
     margin-top: 0;
     opacity: 0;
@@ -215,6 +258,12 @@
       padding-block: 1.1rem 0.5rem;
       border-top: 1px solid var(--line);
     }
+    .rows li {
+      grid-template-columns: 7.5rem 1fr;
+      padding-block: 0.6rem;
+      font-size: 0.9375rem;
+      line-height: 1.35;
+    }
     .note p {
       margin-block: 0.25rem 0;
       font-size: 0.9375rem;
@@ -237,5 +286,9 @@
   .text {
     inset: 40% 0 0;
     padding-block: 0.9rem 0.25rem;
+  }
+  .rows li {
+    padding-block: 0.4rem;
+    font-size: 0.875rem;
   }
 }

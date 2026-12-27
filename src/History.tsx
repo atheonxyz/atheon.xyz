@@ -7,6 +7,7 @@ import s from "./History.module.css";
 const parts: {
   tab: string;
   text: string;
+  rows: [string, string][];
   caption: string;
   label: string;
   note: string;
@@ -14,6 +15,11 @@ const parts: {
   {
     tab: "History",
     text: "Every visit, scan, note and result for one patient, linked in the order it happened.",
+    rows: [
+      ["Visits", "Consultation notes, diagnosis and follow-up"],
+      ["Tests", "Scans with reports, lab results and signals"],
+      ["Treatment", "What was given, and when it changed"],
+    ],
     caption:
       "Each turn is a year. White marks are scans, and thick lines are treatment. Illustration.",
     label: "What a history can hold",
@@ -22,6 +28,14 @@ const parts: {
   {
     tab: "Timing",
     text: "Each record carries the day it became available, so a model never sees the future early.",
+    rows: [
+      ["Already arrived", "The model can use it"],
+      [
+        "Arrived late",
+        "Counts from the day it came in, not the day of the test",
+      ],
+      ["Still to come", "Hidden until its day"],
+    ],
     caption:
       "Filled marks have arrived by the white line. Hollow marks are still to come. Illustration.",
     label: "How answers are scored",
@@ -30,6 +44,11 @@ const parts: {
   {
     tab: "Change",
     text: "Follow-up scans are paired with earlier ones, so a model can learn what grew, what shrank and what stayed the same.",
+    rows: [
+      ["Earlier scan", "The finding as it first appeared"],
+      ["Later scan", "The same patient, on a comparable exam"],
+      ["The question", "Has it grown, shrunk or stayed the same?"],
+    ],
     caption:
       "Each ring outlines one finding at one visit, and white is the latest. Illustration.",
     label: "Why pairs matter",
@@ -38,6 +57,11 @@ const parts: {
   {
     tab: "Outcomes",
     text: "What happened next is part of the record, so you can follow a case past the first answer to the patient’s real course.",
+    rows: [
+      ["First visit", "What the model expected"],
+      ["Follow-up", "What the record says happened"],
+      ["The score", "How close the two are"],
+    ],
     caption:
       "Faint lines are courses that seemed possible at the first visit. White is what happened. Illustration.",
     label: "Where outcomes are used",
@@ -57,6 +81,9 @@ export function History() {
     const words = [...element.querySelectorAll("article")].map((article) => [
       ...article.querySelectorAll<HTMLElement>("[data-lit]"),
     ]);
+    const rows = [...element.querySelectorAll("article")].map((article) => [
+      ...article.querySelectorAll<HTMLElement>("li"),
+    ]);
     const shown = parts.map(() => NaN);
     const drawn = parts.map(() => "");
     // Canvas labels need redrawing once their typeface has loaded.
@@ -75,6 +102,9 @@ export function History() {
         words[i].forEach((word, n) => {
           const state = n < head - 3 ? "yes" : n < head ? "edge" : "no";
           if (word.dataset.lit !== state) word.dataset.lit = state;
+        });
+        rows[i].forEach((row, n) => {
+          row.dataset.on = String(local >= 0.3 + n * 0.13);
         });
         if (current >= 0 && Math.abs(i - current) > 1) return;
         const goal = clamp((local + (i ? 0 : 0.06)) / 0.8);
@@ -134,6 +164,14 @@ export function History() {
                       </span>
                     ))}
                   </p>
+                  <ul className={s.rows}>
+                    {part.rows.map(([name, detail]) => (
+                      <li key={name} data-on="true">
+                        <strong>{name}</strong>
+                        <span>{detail}</span>
+                      </li>
+                    ))}
+                  </ul>
                   <div className={s.note}>
                     <strong>{part.label}</strong>
                     <p>{part.note}</p>
